@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "data:seed": "python scripts/excel_to_seed.py",
-    "data:skills": "python scripts/extract_mo_skills.py"
+    "data:skills": "python scripts/extract_mo_skills.py",
+    "data:ships": "node scripts/extract_ship_catalog.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

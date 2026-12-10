@@ -2,8 +2,17 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ShipClass, ShipNation } from '@shared/types';
 import { getActiveRoster, useRosterStore } from '@/store/useRosterStore';
 import { Sidebar, type MainView } from '@/components/Sidebar';
+import { PortSyncModal } from '@/components/PortSyncModal';
 import { WorkbenchPage } from '@/pages/WorkbenchPage';
 import { SimulatorPage } from '@/pages/SimulatorPage';
+import {
+  cleanWgAuthParamsFromUrl,
+  parseWgAuthCallback,
+} from '@/engine/wgApi';
+import {
+  readPortSyncPreferences,
+  writePortSyncPreferences,
+} from '@/engine/portSync';
 
 interface ToastState {
   message: string;
@@ -29,10 +38,35 @@ export default function App() {
   } | null>(null);
 
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [syncModalOpen, setSyncModalOpen] = useState(false);
 
   useEffect(() => {
     void initFromSeed();
   }, [initFromSeed]);
+
+  // Handle WG Asia OpenID OAuth redirect callback (works on both localhost & GitHub Pages)
+  useEffect(() => {
+    const callback = parseWgAuthCallback(window.location.search);
+    if (!callback) return;
+    cleanWgAuthParamsFromUrl();
+    if (callback.ok) {
+      const currentPrefs = readPortSyncPreferences();
+      writePortSyncPreferences({
+        ...currentPrefs,
+        accessToken: callback.accessToken,
+        accountId: callback.accountId,
+        nickname: callback.nickname || currentPrefs.nickname,
+        expiresAt: callback.expiresAt,
+      });
+      setSyncModalOpen(true);
+      setToast({
+        message: `已完成 WG 亚服授权（${callback.nickname || callback.accountId}）`,
+      });
+    } else {
+      setSyncModalOpen(true);
+      setToast({ message: callback.error });
+    }
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -162,6 +196,7 @@ export default function App() {
         }}
         ships={ships}
         portUpdatedAt={store.portUpdatedAt}
+        onOpenPortSync={() => setSyncModalOpen(true)}
         onExportData={handleExportData}
         onImportData={handleImportData}
       />
@@ -196,6 +231,16 @@ export default function App() {
           />
         )}
       </main>
+
+      <PortSyncModal
+        open={syncModalOpen}
+        onClose={() => setSyncModalOpen(false)}
+        onToast={showToast}
+        onSelectNation={(nation) => {
+          setSelectedNation(nation);
+          setActiveView('assign');
+        }}
+      />
 
       {toast && (
         <div

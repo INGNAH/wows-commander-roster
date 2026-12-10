@@ -2,8 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import seedRaw from '../public/data/port-seed.json';
-import type { PortSeedData } from '../src/types/domain';
+import { createMockPortSeed } from './fixtures/mockSeed';
 import {
   applyExcelMerge,
   computeExcelMergePreview,
@@ -11,11 +10,12 @@ import {
   parseWorkbookFromExcel,
 } from '../src/engine/excelCodec';
 
-const seed = seedRaw as unknown as PortSeedData;
+const seed = createMockPortSeed();
 const localXlsxPath = resolve(process.cwd(), '舰长表格-亚服港口_new.xlsx');
+const usingLocalWorkbook = !process.env.FORCE_SEED_WORKBOOK && existsSync(localXlsxPath);
 
 async function loadTestWorkbookBytes(): Promise<Uint8Array> {
-  if (!process.env.FORCE_SEED_WORKBOOK && existsSync(localXlsxPath)) {
+  if (usingLocalWorkbook) {
     return new Uint8Array(await readFile(localXlsxPath));
   }
   const exported = await exportWorkbookToExcel({
@@ -30,9 +30,17 @@ async function loadTestWorkbookBytes(): Promise<Uint8Array> {
 describe('Excel codec', () => {
   it('parses workbook bytes and preserves known entities', async () => {
     const data = await parseWorkbookFromExcel(await loadTestWorkbookBytes());
-    expect(Object.keys(data.ships)).toHaveLength(433);
-    expect(Object.values(data.ships).filter((s) => s.assignedCaptainId).length).toBe(166);
-    expect(Object.keys(data.captains)).toHaveLength(120);
+    const expectedShips = usingLocalWorkbook ? 433 : Object.keys(seed.ships).length;
+    const expectedAssigned = usingLocalWorkbook
+      ? 166
+      : Object.values(seed.ships).filter((s) => s.assignedCaptainId).length;
+    const expectedCaptains = usingLocalWorkbook ? 120 : Object.keys(seed.captains).length;
+
+    expect(Object.keys(data.ships)).toHaveLength(expectedShips);
+    expect(Object.values(data.ships).filter((s) => s.assignedCaptainId).length).toBe(
+      expectedAssigned,
+    );
+    expect(Object.keys(data.captains)).toHaveLength(expectedCaptains);
     const ch =
       data.captains[
         Object.keys(data.captains).find((id) => data.captains[id].name === '✦ 嫦娥')!
@@ -43,6 +51,10 @@ describe('Excel codec', () => {
 
   it('keeps local skills during merge and can export then parse again', async () => {
     const base = await parseWorkbookFromExcel(await loadTestWorkbookBytes());
+    const expectedShips = usingLocalWorkbook ? 433 : Object.keys(seed.ships).length;
+    const expectedAssigned = usingLocalWorkbook
+      ? 166
+      : Object.values(seed.ships).filter((s) => s.assignedCaptainId).length;
     const captain = Object.values(base.captains)[0];
     captain.builds.Battleship.skillIds = ['local-skill'];
     captain.priorityWeight = 999;
@@ -62,8 +74,10 @@ describe('Excel codec', () => {
       portUpdatedAt: base.portUpdatedAt,
     });
     const reparsed = await parseWorkbookFromExcel(new Uint8Array(out));
-    expect(Object.keys(reparsed.ships)).toHaveLength(433);
-    expect(Object.values(reparsed.ships).filter((s) => s.assignedCaptainId).length).toBe(166);
+    expect(Object.keys(reparsed.ships)).toHaveLength(expectedShips);
+    expect(Object.values(reparsed.ships).filter((s) => s.assignedCaptainId).length).toBe(
+      expectedAssigned,
+    );
     expect(
       Object.values(reparsed.captains).some(
         (c) => c.name === '✦ 嫦娥' && c.nations.length === 2,

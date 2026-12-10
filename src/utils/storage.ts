@@ -1,7 +1,17 @@
-import type { PortSeedData } from '../types/domain';
+import type { ExcludedShipRecord, PortSeedData } from '../types/domain';
 
-export const ROSTER_STORAGE_KEY = 'portalis_commander_roster_v1';
-export interface RosterBackup { schemaVersion: number; exportedAt: string; portUpdatedAt: string; captains: PortSeedData['captains']; ships: PortSeedData['ships']; presets: PortSeedData['presets']; audit: PortSeedData['audit']; scenarios?: Record<string, unknown> }
+export const ROSTER_STORAGE_KEY = 'portalis_commander_roster_v2';
+export interface RosterBackup {
+  schemaVersion: number;
+  exportedAt: string;
+  portUpdatedAt: string;
+  captains: PortSeedData['captains'];
+  ships: PortSeedData['ships'];
+  presets: PortSeedData['presets'];
+  audit: PortSeedData['audit'];
+  scenarios?: Record<string, unknown>;
+  excludedShips?: ExcludedShipRecord[];
+}
 let writeTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function readStoredRoster<T = unknown>(): T | null {
@@ -32,5 +42,15 @@ export function makeBackup(data: RosterBackup): string { return JSON.stringify(d
 export function parseBackup(raw: string): RosterBackup {
   const value = JSON.parse(raw) as Partial<RosterBackup>;
   if (!value || typeof value !== 'object' || !value.captains || !value.ships || !Array.isArray(value.presets) || !value.audit) throw new Error('备份文件结构无效');
-  return { schemaVersion: 1, exportedAt: value.exportedAt ?? new Date().toISOString(), portUpdatedAt: value.portUpdatedAt ?? '', captains: value.captains, ships: value.ships, presets: value.presets, audit: value.audit, scenarios: value.scenarios };
+  return {
+    schemaVersion: 1,
+    exportedAt: value.exportedAt ?? new Date().toISOString(),
+    portUpdatedAt: value.portUpdatedAt ?? '',
+    captains: value.captains,
+    ships: value.ships,
+    presets: value.presets,
+    audit: value.audit,
+    scenarios: value.scenarios,
+    excludedShips: Array.isArray(value.excludedShips) ? value.excludedShips : [],
+  };
 }

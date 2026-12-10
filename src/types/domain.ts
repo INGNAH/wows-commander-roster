@@ -296,3 +296,96 @@ export interface ExcelMergePreview {
   updatedCaptains: Array<{ before: Captain; after: Captain; changedFields: string[] }>;
   parsedAudit?: PortAuditData;
 }
+
+export interface ShipCatalogEntry {
+  wgShipId: number;
+  shipIdStr?: string;
+  nameZhSg: string;
+  nation: ShipNation;
+  tier: number;
+  type: ShipClass;
+  category: ShipCategory;
+}
+
+export interface ShipCatalogDataset {
+  schemaVersion: number;
+  generatedAt: string;
+  moSource: string;
+  source: string;
+  count: number;
+  ships: ShipCatalogEntry[];
+}
+
+export interface PortSyncRules {
+  /** Minimum tier for premium ships (default 7) */
+  minPremiumTier: number;
+  /** Minimum tier for special ships (default 7) */
+  minSpecialTier: number;
+  /** Minimum tier for silver tech-tree ships (default 10) */
+  minSilverTier: number;
+}
+
+export interface ExcludedShipRecord {
+  /** Stable identifier: `wg:<wgShipId>` when wgShipId is known, else `sig:<nation>:<tier>:<type>:<normalizedName>` */
+  key: string;
+  wgShipId?: number;
+  nation: ShipNation;
+  name: string;
+  tier: number;
+  type: ShipClass;
+  category: ShipCategory;
+  excludedAt: string;
+}
+
+export interface PortSyncPreferences {
+  applicationId: string;
+  accessToken: string;
+  accountId: string;
+  nickname: string;
+  expiresAt: number | null;
+  rules: PortSyncRules;
+  /** Extra WG ship IDs explicitly whitelisted regardless of tier rules */
+  whitelistWgShipIds: number[];
+  lastSyncedAt?: string;
+}
+
+export interface PortSyncAddedItem {
+  catalogShip: ShipCatalogEntry;
+  viaWhitelist: boolean;
+  defaultSelected: boolean;
+}
+
+export interface PortSyncMatchedItem {
+  existingShip: RosterShip;
+  wgShip: ShipCatalogEntry;
+  backfillsWgShipId: boolean;
+  updatesName: boolean;
+  belowCurrentRules: boolean;
+}
+
+export interface PortSyncDepartedItem {
+  existingShip: RosterShip;
+  reason: 'not_in_garage' | 'below_rules';
+  defaultSelected: boolean;
+}
+
+export interface PortSyncExcludedMatchItem {
+  excluded: ExcludedShipRecord;
+  wgShip: ShipCatalogEntry;
+}
+
+export interface PortSyncPreview {
+  fetchedAt: string;
+  totalInGarageCount: number;
+  matchedCount: number;
+  backfillWgIdCount: number;
+  added: PortSyncAddedItem[];
+  matched: PortSyncMatchedItem[];
+  departed: PortSyncDepartedItem[];
+  belowRuleExisting: RosterShip[];
+  excludedMatches: PortSyncExcludedMatchItem[];
+  fallbackApiCount: number;
+  /** Full list of WG garage ships resolved with zh_sg names (for searching within garage) */
+  inGarageShips: ShipCatalogEntry[];
+}
+

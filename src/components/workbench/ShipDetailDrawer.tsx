@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Trash2, X } from 'lucide-react';
 import {
   CLASS_CODE_MAP,
   CLASS_LABEL_MAP,
@@ -21,6 +21,10 @@ export const TIER_LABEL: Record<number, string> = {
   7: 'VII',
   6: 'VI',
   5: 'V',
+  4: 'IV',
+  3: 'III',
+  2: 'II',
+  1: 'I',
 };
 
 export function formatTieredShipName(ship: Pick<RosterShip, 'tier' | 'name'>): string {
@@ -55,6 +59,7 @@ interface ShipDetailDrawerProps {
   onSelectCaptain: (ship: RosterShip, captainId: string | null) => void;
   onSaveNote: (shipId: string, note: string) => void;
   onOpenCaptainSettings: (captainId: string, shipClass: ShipClass) => void;
+  onRequestDeleteShip?: (ship: RosterShip) => void;
 }
 
 export function ShipDetailDrawer({
@@ -66,6 +71,7 @@ export function ShipDetailDrawer({
   onSelectCaptain,
   onSaveNote,
   onOpenCaptainSettings,
+  onRequestDeleteShip,
 }: ShipDetailDrawerProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState('');
@@ -494,9 +500,25 @@ export function ShipDetailDrawer({
                 onChange={(e) => handleNoteChange(e.target.value)}
                 onBlur={handleNoteBlur}
                 placeholder="自由记录打法思路、升级品配件、加点偏好或任意备注…"
-                className="paper-input thin-scroll min-h-[240px] w-full flex-1 resize-none p-3 text-[13px] leading-[1.65]"
+                className="paper-input thin-scroll min-h-[220px] w-full flex-1 resize-none p-3 text-[13px] leading-[1.65]"
               />
             </div>
+
+            {onRequestDeleteShip && (
+              <div className="flex items-center justify-between border-t border-[var(--line)] px-6 py-3.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    flushPendingNote();
+                    onRequestDeleteShip(ship);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[12px] text-[var(--faint)] transition-colors hover:text-[var(--warn)]"
+                >
+                  <Trash2 size={13} />
+                  <span>删除该战舰</span>
+                </button>
+              </div>
+            )}
           </>
         )}
       </aside>

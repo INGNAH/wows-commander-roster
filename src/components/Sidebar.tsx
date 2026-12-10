@@ -48,6 +48,7 @@ interface SidebarProps {
   onSelectNation: (nation: ShipNation) => void;
   ships: Record<string, RosterShip>;
   portUpdatedAt: string;
+  onOpenPortSync: () => void;
   onExportData: (accentIndex: number) => void;
   onImportData: (rawJson: string, applyAccent: (idx: number) => void) => void;
 }
@@ -59,6 +60,7 @@ export function Sidebar({
   onSelectNation,
   ships,
   portUpdatedAt,
+  onOpenPortSync,
   onExportData,
   onImportData,
 }: SidebarProps) {
@@ -95,7 +97,7 @@ export function Sidebar({
       {/* 1. Title */}
       <div className="brand">
         <h1>舰长调度</h1>
-        <p>{portUpdatedAt ? `港口数据 ${portUpdatedAt}` : '读取中…'}</p>
+        <p>{portUpdatedAt ? `港口数据 ${portUpdatedAt}` : '待同步港口'}</p>
       </div>
 
       {/* 2. Dual-View Switcher */}
@@ -143,9 +145,18 @@ export function Sidebar({
         ))}
       </nav>
 
-      {/* 4. Subtle Export/Import + 6-Color Accent Switcher */}
+      {/* 4. Subtle Port Sync + Export/Import + 6-Color Accent Switcher */}
       <div className="swatches">
         <div className="mb-3 flex items-center gap-1.5 text-[12px] text-[var(--faint)]">
+          <button
+            type="button"
+            onClick={onOpenPortSync}
+            title="从 WG 亚服接口同步在港战舰、配置收录规则或手动搜索加船"
+            className="transition-colors hover:text-[var(--ink)]"
+          >
+            同步港口
+          </button>
+          <span aria-hidden="true">·</span>
           <button
             type="button"
             onClick={() => onExportData(accentIdx)}

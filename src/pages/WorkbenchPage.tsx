@@ -7,6 +7,7 @@ import { cleanCaptainName } from '@/components/CaptainMark';
 import { ConfirmDialog } from '@/components/primitives/ConfirmPopover';
 import { ShipListPane } from '@/components/workbench/ShipListPane';
 import {
+  formatTieredShipName,
   getEffectiveShipNote,
   ShipDetailDrawer,
 } from '@/components/workbench/ShipDetailDrawer';
@@ -56,6 +57,8 @@ export function WorkbenchPage({
     previousNames: string[];
     oldSilverShips: RosterShip[];
   } | null>(null);
+
+  const [pendingDeleteShip, setPendingDeleteShip] = useState<RosterShip | null>(null);
 
   // Close drawer when switching nation unless targetShipRequest points to a ship in this nation
   useEffect(() => {
@@ -199,6 +202,27 @@ export function WorkbenchPage({
 
   const selectedShip = selectedShipId ? ships[selectedShipId] ?? null : null;
 
+  const deleteShipDialogDescription = useMemo(() => {
+    if (!pendingDeleteShip) return '';
+    const assignedCap = pendingDeleteShip.assignedCaptainId
+      ? captains[pendingDeleteShip.assignedCaptainId] ?? null
+      : null;
+    const isSilver = pendingDeleteShip.category === 'silver';
+    const boundCap = isSilver
+      ? Object.values(captains).find(
+          (c) => c.boundSilverShipId === pendingDeleteShip.id,
+        ) ?? null
+      : null;
+    const affectedCap = boundCap ?? assignedCap;
+
+    if (affectedCap) {
+      const capName = cleanCaptainName(affectedCap.name);
+      const relationText = isSilver ? '银币船训练绑定' : '舰长指派关联';
+      return `删除后将自动解除与舰长「${capName}」的${relationText}，并将该战舰记入同步排除名单（避免下次 WG 同步自动加回，可随时按 Ctrl+Z 撤销或在同步弹窗中移出）。`;
+    }
+    return `确认将「${formatTieredShipName(pendingDeleteShip)}」从港口移除？该战舰将记入同步排除名单，避免下次同步 WG 港口时自动加回（可随时按 Ctrl+Z 撤销）。`;
+  }, [pendingDeleteShip, captains]);
+
   return (
     <div
       className={`transition-[padding] duration-200 ease-out ${
@@ -285,7 +309,7 @@ export function WorkbenchPage({
         ship={selectedShip}
         nationCaptains={nationCaptains}
         allShips={ships}
-        hasActiveModal={pendingSilverRebind !== null}
+        hasActiveModal={pendingSilverRebind !== null || pendingDeleteShip !== null}
         onClose={() => setSelectedShipId(null)}
         onSelectCaptain={handleSelectCaptain}
         onSaveNote={handleSaveNote}
@@ -293,6 +317,7 @@ export function WorkbenchPage({
           setSelectedShipId(null);
           onOpenCaptainSettings(cid, cls);
         }}
+        onRequestDeleteShip={(ship) => setPendingDeleteShip(ship)}
       />
 
       {/* Silver Ship Rebind Confirm Dialog */}
@@ -311,6 +336,24 @@ export function WorkbenchPage({
             );
             setPendingSilverRebind(null);
           }
+        }}
+      />
+
+      {/* Delete Ship Confirm Dialog */}
+      <ConfirmDialog
+        open={pendingDeleteShip !== null}
+        title={`删除战舰「${pendingDeleteShip ? formatTieredShipName(pendingDeleteShip) : ''}」？`}
+        description={deleteShipDialogDescription}
+        confirmLabel="确认删除"
+        danger
+        onCancel={() => setPendingDeleteShip(null)}
+        onConfirm={() => {
+          if (!pendingDeleteShip) return;
+          const targetName = pendingDeleteShip.name;
+          store.deleteShip(pendingDeleteShip.id);
+          setPendingDeleteShip(null);
+          setSelectedShipId(null);
+          onToast(`已删除「${targetName}」并加入同步排除名单`, { undoable: true });
         }}
       />
     </div>

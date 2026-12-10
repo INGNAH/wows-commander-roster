@@ -11,14 +11,12 @@ const skills = skillsRaw as unknown as SkillDataset;
 const specials = specialsRaw as unknown as SpecialCaptainsDataset;
 
 describe('Wave 1 Data Foundation Integrity', () => {
-  it('loads all 433 ships and 166 assigned ships accurately', () => {
+  it('starts with an empty ship list ready for WG port sync and no dangling captain bindings', () => {
     const ships = Object.values(seed.ships);
-    expect(ships).toHaveLength(433);
-    expect(ships.filter((s) => s.assignedCaptainId !== null)).toHaveLength(166);
-    for (const ship of ships) {
-      if (ship.assignedCaptainId) {
-        expect(seed.captains[ship.assignedCaptainId]).toBeDefined();
-      }
+    expect(ships).toHaveLength(0);
+    for (const cap of Object.values(seed.captains)) {
+      expect(cap.boundSilverShipId).toBeNull();
+      expect(cap.rawBoundShipText).toBeUndefined();
     }
   });
 
