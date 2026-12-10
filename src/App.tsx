@@ -1,19 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { AlertTriangle, Loader2, RotateCcw } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ShipClass, ShipNation } from '@shared/types';
-import type { AppView, SkillDataset } from '@/types/domain';
-import skillsRaw from '@/data/skills.zh-sg.json';
 import { getActiveRoster, useRosterStore } from '@/store/useRosterStore';
-import { validateRoster } from '@/engine/validator';
-import { TopBar } from '@/components/TopBar';
-import { DataCenterModal } from '@/components/DataCenterModal';
-import { OverviewPage } from '@/pages/OverviewPage';
+import { Sidebar, type MainView } from '@/components/Sidebar';
 import { WorkbenchPage } from '@/pages/WorkbenchPage';
 import { SimulatorPage } from '@/pages/SimulatorPage';
-import { PlannerPage } from '@/pages/PlannerPage';
-
-const skillsData = skillsRaw as unknown as SkillDataset;
 
 interface ToastState {
   message: string;
@@ -24,24 +14,20 @@ export default function App() {
   const store = useRosterStore();
   const { initFromSeed } = store;
 
-  const [activeView, setActiveView] = useState<AppView>('overview');
+  const [activeView, setActiveView] = useState<MainView>('assign');
   const [selectedNation, setSelectedNation] = useState<ShipNation>('usa');
-  const [highlightShipId, setHighlightShipId] = useState<string | null>(null);
-  const [highlightCaptainId, setHighlightCaptainId] = useState<string | null>(null);
 
-  const [simTarget, setSimTarget] = useState<{
-    key: number;
-    nation?: ShipNation;
-    captainId?: string | null;
-    shipClass?: ShipClass;
-  }>({ key: 0 });
+  const [targetShipRequest, setTargetShipRequest] = useState<{
+    shipId: string;
+    nonce: number;
+  } | null>(null);
 
-  const [plannerTarget, setPlannerTarget] = useState<{
-    key: number;
-    nation: ShipNation;
-  }>({ key: 0, nation: 'usa' });
+  const [targetCaptainRequest, setTargetCaptainRequest] = useState<{
+    captainId: string;
+    shipClass: ShipClass;
+    nonce: number;
+  } | null>(null);
 
-  const [dataCenterOpen, setDataCenterOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
 
   useEffect(() => {
@@ -50,7 +36,7 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 3800);
+    const timer = window.setTimeout(() => setToast(null), 3600);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
@@ -61,13 +47,9 @@ export default function App() {
     [],
   );
 
-  // Global keyboard shortcuts: Ctrl/Cmd+Z undo, Ctrl/Cmd+Y or Shift+Z redo, Esc close modal
+  // Global keyboard shortcuts: Ctrl/Cmd+Z undo, Ctrl/Cmd+Y or Shift+Z redo
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && dataCenterOpen) {
-        setDataCenterOpen(false);
-        return;
-      }
       if (
         e.target instanceof HTMLElement &&
         (e.target.closest('input,textarea,select') || e.target.isContentEditable)
@@ -93,216 +75,148 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dataCenterOpen, showToast]);
+  }, [showToast]);
 
-  const { captains, ships, isScenario } = getActiveRoster(store);
-  const activeScenario =
-    isScenario && store.activeScenarioId !== 'live'
-      ? store.scenarios[store.activeScenarioId] ?? null
-      : null;
+  const { captains, ships } = getActiveRoster(store);
 
-  const shipList = useMemo(() => Object.values(ships), [ships]);
-  const capList = useMemo(() => Object.values(captains), [captains]);
-  const assignedShips = useMemo(
-    () => shipList.filter((s) => s.assignedCaptainId !== null).length,
-    [shipList],
-  );
-  const issues = useMemo(
-    () => (store.initialized ? validateRoster(captains, ships, skillsData) : []),
-    [store.initialized, captains, ships],
-  );
-
-  const handleSelectNation = useCallback(
-    (nation: ShipNation, opts?: { shipId?: string; captainId?: string }) => {
-      setSelectedNation(nation);
-      setHighlightShipId(opts?.shipId ?? null);
-      setHighlightCaptainId(opts?.captainId ?? null);
-      setActiveView('workbench');
-    },
-    [],
-  );
-
-  const handleOpenSimulator = useCallback(
+  const handleOpenCaptainSettings = useCallback(
     (captainId: string, shipClass: ShipClass) => {
       const cap = captains[captainId];
-      setSimTarget((prev) => ({
-        key: prev.key + 1,
-        nation: cap?.nations[0] ?? selectedNation,
+      if (cap && !cap.nations.includes(selectedNation) && cap.nations[0]) {
+        setSelectedNation(cap.nations[0]);
+      }
+      setTargetCaptainRequest({
         captainId,
         shipClass,
-      }));
-      setActiveView('simulator');
+        nonce: Date.now(),
+      });
+      setActiveView('captains');
     },
     [captains, selectedNation],
   );
 
-  const handleOpenPlanner = useCallback(
-    (nation?: ShipNation) => {
-      setPlannerTarget((prev) => ({
-        key: prev.key + 1,
-        nation: nation ?? selectedNation,
-      }));
-      setActiveView('planner');
-    },
-    [selectedNation],
-  );
-
   const handleJumpToShip = useCallback((nation: ShipNation, shipId: string) => {
     setSelectedNation(nation);
-    setHighlightShipId(shipId);
-    setHighlightCaptainId(null);
-    setActiveView('workbench');
+    setTargetShipRequest({
+      shipId,
+      nonce: Date.now(),
+    });
+    setActiveView('assign');
   }, []);
 
+  const handleExportData = useCallback(
+    (accentIndex: number) => {
+      try {
+        const raw = useRosterStore.getState().exportBackupJson();
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        const payload = JSON.stringify({ ...parsed, accentIndex }, null, 2);
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const blob = new Blob([payload], {
+          type: 'application/json;charset=utf-8',
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `舰长调度备份-${dateTag}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast('已导出当前配置 JSON');
+      } catch (err) {
+        showToast(
+          `导出失败：${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    },
+    [showToast],
+  );
+
+  const handleImportData = useCallback(
+    (rawJson: string, applyAccent: (idx: number) => void) => {
+      try {
+        useRosterStore.getState().importBackupJson(rawJson);
+        const parsed = JSON.parse(rawJson) as { accentIndex?: unknown };
+        if (typeof parsed.accentIndex === 'number') {
+          applyAccent(parsed.accentIndex);
+        }
+        showToast('已导入配置数据', { undoable: true });
+      } catch (err) {
+        showToast(
+          `导入失败：${err instanceof Error ? err.message : '文件格式无效'}`,
+        );
+      }
+    },
+    [showToast],
+  );
+
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="porcelain-grain relative min-h-screen text-slate-900">
-        <TopBar
-          activeView={activeView}
-          onChangeView={(view) => {
-            if (view !== 'workbench') {
-              setHighlightShipId(null);
-              setHighlightCaptainId(null);
-            }
-            setActiveView(view);
-          }}
-          onOpenDataCenter={() => setDataCenterOpen(true)}
-          totalShips={shipList.length}
-          totalCaptains={capList.length}
-          assignedShips={assignedShips}
-          issueCount={issues.filter((i) => i.severity !== 'info').length}
-          activeScenarioName={activeScenario?.name ?? null}
-          canUndo={store.historyPast.length > 0}
-          canRedo={store.historyFuture.length > 0}
-          onUndo={() => {
-            store.undo();
-            showToast('已撤销上一步操作');
-          }}
-          onRedo={() => {
-            store.redo();
-            showToast('已重做操作');
-          }}
-          onExitScenario={() => {
-            store.switchScenario('live');
-            showToast('已切回现役港口配置');
-          }}
-        />
+    <div className="app-shell">
+      <Sidebar
+        activeView={activeView}
+        onChangeView={setActiveView}
+        selectedNation={selectedNation}
+        onSelectNation={(nation) => {
+          setSelectedNation(nation);
+          setTargetShipRequest(null);
+        }}
+        ships={ships}
+        portUpdatedAt={store.portUpdatedAt}
+        onExportData={handleExportData}
+        onImportData={handleImportData}
+      />
 
-        <main className="px-4 pb-10 pt-5 md:px-7">
-          {store.loading && !store.initialized ? (
-            <div className="glass-panel-strong mx-auto mt-16 flex max-w-md flex-col items-center rounded-[28px] p-10 text-center">
-              <Loader2 className="h-7 w-7 animate-spin text-slate-700" />
-              <p className="font-editorial mt-4 text-xl text-slate-800">
-                正在载入亚服港口档案…
-              </p>
-              <p className="font-mono-tech mt-1 text-[11px] text-slate-400">
-                PORTALIS // INITIALIZING COMMANDER ROSTER
-              </p>
-            </div>
-          ) : store.error && !store.initialized ? (
-            <div className="glass-panel-strong mx-auto mt-16 flex max-w-lg flex-col items-center rounded-[28px] p-8 text-center">
-              <AlertTriangle className="h-8 w-8 text-amber-600" />
-              <h2 className="font-editorial mt-3 text-xl text-slate-900">
-                港口种子数据加载失败
-              </h2>
-              <p className="mt-2 text-xs text-slate-500">{store.error}</p>
-              <button
-                type="button"
-                onClick={() => void store.initFromSeed()}
-                className="mt-5 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-slate-900 px-4 text-[12px] text-white hover:bg-slate-800"
-              >
-                <RotateCcw size={13} />
-                重试载入
-              </button>
-            </div>
-          ) : (
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeView}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16 }}
-              >
-                {activeView === 'overview' && (
-                  <OverviewPage
-                    onSelectNation={handleSelectNation}
-                    onOpenSimulator={handleOpenSimulator}
-                    onOpenPlanner={handleOpenPlanner}
-                    onOpenDataCenter={() => setDataCenterOpen(true)}
-                  />
-                )}
-
-                {activeView === 'workbench' && (
-                  <WorkbenchPage
-                    nation={selectedNation}
-                    onChangeNation={(n) => {
-                      setSelectedNation(n);
-                      setHighlightShipId(null);
-                      setHighlightCaptainId(null);
-                    }}
-                    highlightShipId={highlightShipId}
-                    highlightCaptainId={highlightCaptainId}
-                    onOpenSimulator={handleOpenSimulator}
-                    onToast={showToast}
-                  />
-                )}
-
-                {activeView === 'simulator' && (
-                  <SimulatorPage
-                    key={simTarget.key}
-                    initialNation={simTarget.nation ?? selectedNation}
-                    initialCaptainId={simTarget.captainId}
-                    initialShipClass={simTarget.shipClass}
-                    onJumpToShip={handleJumpToShip}
-                    onToast={(msg) => showToast(msg)}
-                  />
-                )}
-
-                {activeView === 'planner' && (
-                  <PlannerPage
-                    key={plannerTarget.key}
-                    initialNation={plannerTarget.nation}
-                    onToast={showToast}
-                  />
-                )}
-              </motion.div>
-            </AnimatePresence>
-          )}
-        </main>
-
-        <DataCenterModal
-          open={dataCenterOpen}
-          onClose={() => setDataCenterOpen(false)}
-          onToast={(msg) => showToast(msg)}
-        />
-
-        <AnimatePresence>
-          {toast && (
-            <motion.div
-              role="status"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              className="glass-panel-strong fixed bottom-6 left-1/2 z-50 flex max-w-[85vw] -translate-x-1/2 items-center gap-3 rounded-full px-5 py-2.5 text-[12px] text-slate-700"
+      <main className="app-main thin-scroll">
+        {store.loading && !store.initialized ? (
+          <div className="empty-state">读取港口数据中…</div>
+        ) : store.error && !store.initialized ? (
+          <div className="empty-state space-y-3">
+            <p className="text-[var(--ink)]">数据读取失败：{store.error}</p>
+            <button
+              type="button"
+              className="paper-btn"
+              onClick={() => void store.initFromSeed()}
             >
-              <span>{toast.message}</span>
-              {toast.undoable && store.historyPast.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    store.undo();
-                    setToast({ message: '已撤销' });
-                  }}
-                  className="cursor-pointer font-medium text-slate-900 underline hover:text-slate-900"
-                >
-                  撤销
-                </button>
-              )}
-            </motion.div>
+              重试载入
+            </button>
+          </div>
+        ) : activeView === 'assign' ? (
+          <WorkbenchPage
+            nation={selectedNation}
+            targetShipRequest={targetShipRequest}
+            onOpenCaptainSettings={handleOpenCaptainSettings}
+            onToast={showToast}
+          />
+        ) : (
+          <SimulatorPage
+            nation={selectedNation}
+            targetCaptainRequest={targetCaptainRequest}
+            onJumpToShip={handleJumpToShip}
+            onToast={showToast}
+          />
+        )}
+      </main>
+
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 z-50 flex max-w-[85vw] -translate-x-1/2 items-center gap-3 rounded-[8px] border border-[var(--line)] bg-[var(--panel)] px-4 py-2 text-[13px] text-[var(--ink)] shadow-[0_6px_20px_rgba(28,28,30,0.08)]"
+        >
+          <span>{toast.message}</span>
+          {toast.undoable && store.historyPast.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                store.undo();
+                setToast({ message: '已撤销' });
+              }}
+              className="font-medium text-[var(--accent)] hover:underline"
+            >
+              撤销
+            </button>
           )}
-        </AnimatePresence>
-      </div>
-    </MotionConfig>
+        </div>
+      )}
+    </div>
   );
 }

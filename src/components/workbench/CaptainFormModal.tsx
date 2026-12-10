@@ -3,9 +3,7 @@ import { Trash2, X } from 'lucide-react';
 import { SHIP_CLASSES, SHIP_NATIONS } from '@shared/constants';
 import type { ShipNation } from '@shared/types';
 import type { Captain, CaptainRank } from '@/types/domain';
-import { RANK_META } from '@/components/UI';
-import { Checkbox } from '@/components/primitives/Checkbox';
-import { Segmented } from '@/components/primitives/Segmented';
+import { cleanCaptainName } from '@/components/CaptainMark';
 import { ConfirmDialog } from '@/components/primitives/ConfirmPopover';
 
 interface CaptainFormModalProps {
@@ -16,9 +14,11 @@ interface CaptainFormModalProps {
   onDelete?: (captainId: string) => void;
 }
 
-const RANK_OPTIONS: Array<{ value: CaptainRank; label: string }> = (
-  Object.keys(RANK_META) as CaptainRank[]
-).filter((r) => r !== 'collab').map((r) => ({ value: r, label: RANK_META[r].label }));
+const RANK_OPTIONS: Array<{ value: Exclude<CaptainRank, 'collab'>; label: string }> = [
+  { value: 'legendary', label: '传奇' },
+  { value: 'seasoned', label: '老练' },
+  { value: 'normal', label: '常规' },
+];
 
 const RANK_WEIGHT: Record<CaptainRank, number> = {
   legendary: 1000,
@@ -34,7 +34,7 @@ export function CaptainFormModal({
   onSave,
   onDelete,
 }: CaptainFormModalProps) {
-  const [name, setName] = useState(captain?.name ?? '');
+  const [name, setName] = useState(captain ? cleanCaptainName(captain.name) : '');
   const [levelStr, setLevelStr] = useState(
     captain?.level !== null && captain?.level !== undefined
       ? String(captain.level)
@@ -44,19 +44,15 @@ export function CaptainFormModal({
   const [nations, setNations] = useState<ShipNation[]>(
     captain?.nations?.length ? [...captain.nations] : [nation],
   );
-  const [favorite, setFavorite] = useState(!!captain?.favorite);
-  const [pinned, setPinned] = useState(!!captain?.pinned);
   const [note, setNote] = useState(captain?.note ?? '');
-  const [labels, setLabels] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      SHIP_CLASSES.map((c) => [c.id, captain?.builds[c.id]?.label ?? '']),
-    ),
-  );
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !confirmDeleteOpen) onClose();
+      if (e.key === 'Escape' && !confirmDeleteOpen) {
+        e.stopPropagation();
+        onClose();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -73,8 +69,9 @@ export function CaptainFormModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanName = name.trim();
-    if (!cleanName) return;
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
+
     const parsedLevel =
       levelStr.trim() === ''
         ? null
@@ -83,11 +80,7 @@ export function CaptainFormModal({
     const nextBuilds = Object.fromEntries(
       SHIP_CLASSES.map((c) => [
         c.id,
-        {
-          ...(captain?.builds[c.id] ?? { skillIds: [] }),
-          label: (labels[c.id] ?? '').trim(),
-          skillIds: captain?.builds[c.id]?.skillIds ?? [],
-        },
+        captain?.builds[c.id] ?? { label: '', skillIds: [] },
       ]),
     ) as Captain['builds'];
 
@@ -97,41 +90,44 @@ export function CaptainFormModal({
         boundSilverShipId: null,
         priorityWeight: RANK_WEIGHT[rank] + (parsedLevel ?? 0) * 10,
       }),
-      name: cleanName,
+      name: trimmedName,
       level: Number.isNaN(parsedLevel) ? null : parsedLevel,
       rank,
       nations,
-      favorite,
-      pinned,
       note: note.trim(),
       builds: nextBuilds,
       priorityWeight:
         captain?.priorityWeight ?? RANK_WEIGHT[rank] + (parsedLevel ?? 0) * 10,
     };
+
     onSave(nextCaptain);
     onClose();
   };
 
+  const displayRank: Exclude<CaptainRank, 'collab'> =
+    rank === 'collab' ? 'normal' : rank;
+
   return (
     <>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/18 p-4 backdrop-blur-[3px]"
+        data-modal-dialog="true"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1c1e]/25 p-4"
         onClick={onClose}
       >
         <form
           onSubmit={handleSubmit}
           onClick={(e) => e.stopPropagation()}
-          className="glass-panel-strong thin-scroll max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-[24px] p-6"
+          className="thin-scroll max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius)] border border-[var(--line)] bg-[var(--panel)] p-6 shadow-[0_14px_40px_rgba(28,28,30,0.12)]"
         >
-          <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-4">
-            <h3 className="font-editorial text-[20px] text-slate-900">
+          <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
+            <h3 className="text-[16px] font-semibold text-[var(--ink)]">
               {captain ? '编辑舰长档案' : '新增舰长'}
             </h3>
             <button
               type="button"
               onClick={onClose}
               aria-label="关闭"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-400 hover:bg-slate-900/[0.05] hover:text-slate-800"
+              className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[var(--faint)] transition-colors hover:bg-[var(--hover)] hover:text-[var(--ink)]"
             >
               <X size={15} />
             </button>
@@ -140,43 +136,59 @@ export function CaptainFormModal({
           <div className="mt-4 space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5 sm:col-span-2">
-                <label className="block text-[12px] text-slate-500">舰长名称</label>
+                <label className="block text-[12px] text-[var(--sub)]">
+                  舰长姓名
+                </label>
                 <input
                   required
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="如：★ 威廉·哈尔西"
-                  className="h-9 w-full rounded-xl bg-white/75 px-3 text-[13px] text-slate-900 ring-1 ring-[var(--glass-border)] outline-none focus:bg-white focus:ring-[var(--glass-border-strong)]"
+                  placeholder="如：威廉·哈尔西"
+                  className="paper-input w-full text-[13px]"
                 />
               </div>
+
               <div className="space-y-1.5">
-                <label className="block text-[12px] text-slate-500">等级 (0–21)</label>
+                <label className="block text-[12px] text-[var(--sub)]">
+                  等级 (0–21)
+                </label>
                 <input
                   type="number"
                   min={0}
                   max={21}
                   value={levelStr}
                   onChange={(e) => setLevelStr(e.target.value)}
-                  placeholder="留空=未填"
-                  className="font-mono-tech h-9 w-full rounded-xl bg-white/75 px-3 text-[13px] text-slate-900 ring-1 ring-[var(--glass-border)] outline-none focus:bg-white focus:ring-[var(--glass-border-strong)]"
+                  placeholder="留空=未定级"
+                  className="paper-input tabular-nums w-full text-[13px]"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-[12px] text-slate-500">稀有度类型</label>
-              <Segmented<CaptainRank>
-                value={rank === 'collab' ? 'normal' : rank}
-                options={RANK_OPTIONS}
-                onChange={(value) => { if (rank !== 'collab' || value !== 'normal') setRank(value); }}
-                size="sm"
-              />
+              <label className="block text-[12px] text-[var(--sub)]">品级</label>
+              <div className="seg" role="radiogroup" aria-label="舰长品级">
+                {RANK_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={displayRank === opt.value}
+                    className={displayRank === opt.value ? 'on' : ''}
+                    onClick={() => {
+                      if (rank === 'collab' && opt.value === 'normal') return;
+                      setRank(opt.value);
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-[12px] text-slate-500">
-                所属系别（可多选实现双系同步）
+              <label className="block text-[12px] text-[var(--sub)]">
+                所属国家（可多选实现双系同步）
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {SHIP_NATIONS.map((n) => {
@@ -186,10 +198,10 @@ export function CaptainFormModal({
                       key={n.id}
                       type="button"
                       onClick={() => toggleNation(n.id)}
-                      className={`h-7 cursor-pointer rounded-full px-2.5 text-[11px] transition-colors ${
+                      className={`rounded-[6px] border px-2.5 py-1 text-[12px] transition-colors ${
                         active
-                          ? 'is-selected font-medium'
-                          : 'bg-white/60 text-slate-500 ring-1 ring-[var(--glass-border)] hover:text-slate-900'
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                          : 'border-[var(--line)] bg-[var(--panel)] text-[var(--sub)] hover:bg-[var(--hover)] hover:text-[var(--ink)]'
                       }`}
                     >
                       {n.label}
@@ -199,55 +211,26 @@ export function CaptainFormModal({
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-[12px] text-slate-500">
-                各舰种流派简称（完整技能与备注请在「舰长加点」页编辑）
-              </label>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {SHIP_CLASSES.map((c) => (
-                  <input
-                    key={c.id}
-                    type="text"
-                    value={labels[c.id] ?? ''}
-                    onChange={(e) =>
-                      setLabels((prev) => ({ ...prev, [c.id]: e.target.value }))
-                    }
-                    placeholder={`${c.shortLabel}流派`}
-                    className="h-8 rounded-xl bg-white/75 px-2.5 text-[12px] text-slate-800 ring-1 ring-[var(--glass-border)] outline-none placeholder:text-slate-400 focus:bg-white focus:ring-[var(--glass-border-strong)]"
-                  />
-                ))}
-              </div>
-            </div>
-
             <div className="space-y-1.5">
-              <label className="block text-[12px] text-slate-500">舰长备注</label>
-              <input
-                type="text"
+              <label className="block text-[12px] text-[var(--sub)]">
+                舰长备注
+              </label>
+              <textarea
+                rows={3}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="如：原驻金币船 / 双系通用说明"
-                className="h-9 w-full rounded-xl bg-white/75 px-3 text-[12px] text-slate-800 ring-1 ring-[var(--glass-border)] outline-none focus:bg-white focus:ring-[var(--glass-border-strong)]"
+                placeholder="如：原驻金币船 / 双系通用说明 / 培养计划…"
+                className="paper-input thin-scroll w-full resize-none text-[13px] leading-[1.6]"
               />
             </div>
-
-            <Checkbox
-              checked={favorite}
-              onChange={setFavorite}
-              label="设为喜爱舰长（名字前显示黑色爱心图标）"
-            />
-            <Checkbox
-              checked={pinned}
-              onChange={setPinned}
-              label="置顶优先使用（智能分配时优先重用该舰长）"
-            />
           </div>
 
-          <div className="mt-6 flex items-center justify-between border-t border-[var(--glass-border)] pt-4">
+          <div className="mt-6 flex items-center justify-between border-t border-[var(--line)] pt-4">
             {captain && onDelete ? (
               <button
                 type="button"
                 onClick={() => setConfirmDeleteOpen(true)}
-                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-3 text-[12px] text-red-600 transition-colors hover:bg-red-50"
+                className="inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1.5 text-[12px] text-[var(--warn)] transition-colors hover:bg-[var(--warn-soft)]"
               >
                 <Trash2 size={13} />
                 <span>删除舰长</span>
@@ -257,17 +240,10 @@ export function CaptainFormModal({
             )}
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="h-8 cursor-pointer rounded-full bg-white/70 px-3.5 text-[12px] text-slate-600 ring-1 ring-[var(--glass-border)] hover:bg-white"
-              >
+              <button type="button" onClick={onClose} className="paper-btn">
                 取消
               </button>
-              <button
-                type="submit"
-                className="h-8 cursor-pointer rounded-full bg-slate-900 px-4 text-[12px] font-medium text-white hover:bg-slate-800"
-              >
+              <button type="submit" className="paper-btn-primary">
                 保存
               </button>
             </div>
@@ -277,7 +253,7 @@ export function CaptainFormModal({
 
       <ConfirmDialog
         open={confirmDeleteOpen}
-        title={`删除舰长「${captain?.name ?? ''}」？`}
+        title={`删除舰长「${cleanCaptainName(captain?.name ?? '')}」？`}
         description="该舰长名下所有战舰将被解除分配（可随时按 Ctrl+Z 撤销）。"
         confirmLabel="确认删除"
         danger

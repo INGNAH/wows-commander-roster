@@ -1,4 +1,3 @@
-import { Crosshair, Plane, Radar, Shield, Waves, Wind } from 'lucide-react';
 import {
   canToggleSkill,
   getCaptainSpecialProfile,
@@ -10,36 +9,22 @@ import rawSpecials from '@/data/special-captains.json';
 import type {
   Captain,
   SkillDataset,
-  SkillNode,
   SpecialCaptainsDataset,
 } from '@/types/domain';
 import type { ShipClass } from '@shared/types';
-import { Checkbox } from '@/components/primitives/Checkbox';
-import { SegmentedPointMeter } from '@/components/primitives/HairlineMeter';
 
 export const skills = rawSkills as SkillDataset;
 export const specials = rawSpecials as SpecialCaptainsDataset;
-
-const CATEGORY_ICON: Record<SkillNode['category'], typeof Crosshair> = {
-  offense: Crosshair,
-  defense: Shield,
-  utility: Radar,
-  mobility: Wind,
-  air: Plane,
-  sonar: Waves,
-};
 
 interface SkillTreeGridProps {
   type: ShipClass;
   ids: string[];
   limit: number;
   captain?: Captain;
-  limitByLevel: boolean;
-  onToggleLimitByLevel: (checked: boolean) => void;
   focusedSkillId: string;
   onFocusSkill: (skillId: string) => void;
   onChange: (ids: string[]) => void;
-  onToast: (message: string) => void;
+  onToast: (message: string, opts?: { undoable?: boolean }) => void;
 }
 
 export function SkillTreeGrid({
@@ -47,8 +32,6 @@ export function SkillTreeGrid({
   ids,
   limit,
   captain,
-  limitByLevel,
-  onToggleLimitByLevel,
   focusedSkillId,
   onFocusSkill,
   onChange,
@@ -58,78 +41,52 @@ export function SkillTreeGrid({
   const validation = validateSkillSelection(type, ids, skills, limit);
   const overflow = validation.totalPoints > limit;
   const rows: Array<1 | 2 | 3 | 4> = [1, 2, 3, 4];
-  const canLimitByLevel = captain !== undefined && captain.level !== null;
 
   const getBonus = (moKey: string) =>
     captain ? getImprovedBonusForSkill(captain, type, moKey, specials) : undefined;
 
+  const detailNode =
+    nodes.find((n) => n.id === focusedSkillId) ?? nodes[0] ?? null;
+  const detailImproved =
+    captain && detailNode
+      ? getImprovedBonusForSkill(captain, type, detailNode.moKey, specials)
+      : undefined;
+  const detailToggle = detailNode
+    ? canToggleSkill(type, ids, detailNode.id, skills, limit)
+    : null;
+
+  const specialProfile = captain ? getCaptainSpecialProfile(captain, specials) : null;
+
   return (
-    <div className="space-y-5">
-      {/* Points Meter Bar */}
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-baseline gap-2">
-            <span
-              className={`font-mono-tech text-[26px] font-light leading-none ${
-                overflow ? 'text-red-600' : 'text-slate-900'
-              }`}
-            >
-              {validation.totalPoints}
-            </span>
-            <span className="font-mono-tech text-[13px] text-slate-400">
-              / {limit} PT
-            </span>
-            {captain && captain.level !== null && !limitByLevel && captain.level < 21 && (
-              <span className="text-[11px] text-slate-400">
-                (舰长当前 Lv.{captain.level})
-              </span>
-            )}
-          </div>
-
-          <Checkbox
-            checked={canLimitByLevel && limitByLevel}
-            disabled={!canLimitByLevel}
-            onChange={onToggleLimitByLevel}
-            label={
-              canLimitByLevel
-                ? `按舰长等级限制 (${captain?.level} PT)`
-                : '满级 21 点配置（舰长未定级）'
-            }
-          />
+    <div className="space-y-4">
+      {validation.errors.length > 0 && (
+        <div
+          role="status"
+          className="rounded-[8px] border border-[var(--warn)]/30 bg-[var(--warn-soft)] px-3 py-2 text-[12px] text-[var(--warn)]"
+        >
+          {validation.errors.join(' · ')}
         </div>
+      )}
 
-        <SegmentedPointMeter
-          used={validation.totalPoints}
-          limit={limit}
-          totalSlots={21}
-        />
-
-        {validation.errors.length > 0 && (
-          <p role="status" className="text-[12px] text-red-600">
-            {validation.errors.join(' · ')}
-          </p>
-        )}
-      </div>
-
-      {/* 4x6 Architectural Skill Matrix */}
-      <div className="thin-scroll overflow-x-auto p-1">
+      {/* Flat 4x6 Skill Matrix */}
+      <div className="thin-scroll overflow-x-auto p-0.5">
         <div className="min-w-[600px] space-y-2">
           {rows.map((rowNum) => {
             const rowNodes = nodes.filter((n) => n.row === rowNum);
             const selectedInRow = rowNodes.filter((n) => ids.includes(n.id)).length;
+
             return (
               <div
                 key={rowNum}
-                className="grid grid-cols-[44px_repeat(6,minmax(0,1fr))] items-stretch gap-2"
+                className="grid grid-cols-[40px_repeat(6,minmax(0,1fr))] items-stretch gap-2"
               >
-                {/* Row Cost Label */}
-                <div className="flex flex-col items-start justify-center pr-1">
-                  <span className="font-mono-tech text-[11px] text-slate-400">
+                <div className="flex flex-col justify-center pr-1">
+                  <span className="tabular-nums text-[11px] font-medium text-[var(--faint)]">
                     {rowNum} PT
                   </span>
                   {selectedInRow > 0 && (
-                    <span className="font-mono-tech text-[10px] text-slate-900">
-                      · {selectedInRow}
+                    <span className="tabular-nums text-[10px] text-[var(--accent)]">
+                      已选 {selectedInRow}
                     </span>
                   )}
                 </div>
@@ -139,25 +96,25 @@ export function SkillTreeGrid({
                   if (!node) {
                     return <div key={`${rowNum}-${colNum}`} aria-hidden="true" />;
                   }
+
                   const toggle = canToggleSkill(type, ids, node.id, skills, limit);
                   const active = ids.includes(node.id);
                   const improved = getBonus(node.moKey);
-                  const isFocused = focusedSkillId === node.id;
-                  const CatIcon = CATEGORY_ICON[node.category];
+                  const isFocused = detailNode?.id === node.id;
 
-                  let stateClass: string;
+                  let tileClass: string;
                   if (active && overflow) {
-                    stateClass =
-                      'border border-red-500/70 bg-red-50/70 text-slate-900 font-medium';
+                    tileClass =
+                      'border-[var(--warn)] bg-[var(--warn-soft)] text-[var(--ink)] font-medium';
                   } else if (active) {
-                    stateClass =
-                      'border border-slate-900/60 bg-slate-900/[0.05] text-slate-900 font-medium';
+                    tileClass =
+                      'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)] font-medium';
                   } else if (toggle.allowed) {
-                    stateClass =
-                      'border border-slate-900/12 bg-white/75 text-slate-700 hover:border-slate-900/30 hover:bg-white';
+                    tileClass =
+                      'border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] hover:border-[#c8c8c4] hover:bg-[var(--hover)]';
                   } else {
-                    stateClass =
-                      'bg-white/40 border border-slate-900/[0.07] text-slate-500 cursor-not-allowed';
+                    tileClass =
+                      'border-[var(--line)] bg-[#fafaf9] text-[var(--faint)] cursor-not-allowed';
                   }
 
                   return (
@@ -180,47 +137,35 @@ export function SkillTreeGrid({
                             .slice(1)
                             .map((rid) => skills.skillsById[rid]?.nameZh ?? rid)
                             .join('、');
-                          onToast(`已联动取消高层技能：${removedNames}`);
+                          onToast(`已联动取消高层技能：${removedNames}`, {
+                            undoable: true,
+                          });
                         }
                       }}
-                      className={`relative flex h-[74px] flex-col justify-between rounded-xl p-2.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-slate-900 ${
-                        toggle.allowed ? 'cursor-pointer' : ''
-                      } ${stateClass} ${
+                      className={`relative flex min-h-[68px] flex-col justify-between rounded-[8px] border p-2.5 text-left transition-colors duration-120 ${tileClass} ${
                         isFocused && !active && toggle.allowed
-                          ? 'border-slate-900/30'
+                          ? 'border-[#bdbdb8]'
                           : ''
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="flex items-center gap-1">
-                          <CatIcon
-                            size={13}
-                            strokeWidth={1.6}
-                            className={
-                              active
-                                ? 'text-slate-900'
-                                : toggle.allowed
-                                  ? 'text-slate-400'
-                                  : 'text-slate-400/75'
-                            }
-                          />
-                          {improved && (
-                            <span className="text-[10px] font-medium text-[var(--champagne-gold)]">
-                              ◆ 强化
-                            </span>
-                          )}
-                        </span>
-
+                      <div className="flex min-h-[18px] items-center justify-between gap-1">
+                        {improved ? (
+                          <span className="tag gold">强化</span>
+                        ) : (
+                          <span className="tabular-nums text-[10px] text-[var(--faint)]">
+                            {node.cost}pt
+                          </span>
+                        )}
                         {active && (
                           <span
                             className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                              overflow ? 'bg-red-600' : 'bg-slate-900'
+                              overflow ? 'bg-[var(--warn)]' : 'bg-[var(--accent)]'
                             }`}
                           />
                         )}
                       </div>
 
-                      <span className="line-clamp-2 text-[12px] leading-[1.3]">
+                      <span className="line-clamp-2 text-[12px] leading-[1.35]">
                         {node.nameZh}
                       </span>
                     </button>
@@ -232,40 +177,75 @@ export function SkillTreeGrid({
         </div>
       </div>
 
-      {/* Legendary Talents Strip (only when captain has talents) */}
-      {captain && (() => {
-        const profile = getCaptainSpecialProfile(captain, specials);
-        if (!profile || profile.talents.length === 0) return null;
-        return (
-          <section className="border-t border-[var(--glass-border)] pt-4">
-            <p className="font-mono-tech text-[10px] tracking-[0.2em] text-[var(--champagne-gold)] uppercase">
-              LEGENDARY TALENTS · 传奇天赋 ({profile.talents.length})
-            </p>
-            <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
-              {profile.talents.map((t) => (
-                <div
-                  key={t.code}
-                  className="rounded-xl bg-white/45 p-3 ring-1 ring-[var(--glass-border)]"
-                >
-                  <div className="text-[13px] font-medium text-slate-900">
-                    {t.nameZh}
-                  </div>
-                  {t.triggerRegular && (
-                    <p className="mt-1 text-[11px] leading-5 text-slate-500">
-                      随机战：{t.triggerRegular}
-                    </p>
-                  )}
-                  {t.triggerOperations && t.triggerOperations !== t.triggerRegular && (
-                    <p className="mt-0.5 text-[11px] leading-5 text-slate-400">
-                      行动：{t.triggerOperations}
-                    </p>
-                  )}
-                </div>
-              ))}
+      {/* Skill Detail Strip (global.mo description + effect summary) */}
+      {detailNode && (
+        <div className="border-t border-[var(--line)] pt-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-[14px] font-semibold text-[var(--ink)]">
+                {detailNode.nameZh}
+              </span>
+              <span className="tabular-nums text-[12px] text-[var(--faint)]">
+                {detailNode.cost} PT
+              </span>
+              {detailImproved && <span className="tag gold">舰长强化</span>}
             </div>
-          </section>
-        );
-      })()}
+            {detailToggle && !detailToggle.allowed && detailToggle.reason && (
+              <span className="text-[12px] text-[var(--faint)]">
+                暂不可选：{detailToggle.reason}
+              </span>
+            )}
+          </div>
+
+          {detailNode.moDesc && (
+            <p className="mt-1.5 text-[12px] leading-[1.6] text-[var(--sub)]">
+              {detailNode.moDesc}
+            </p>
+          )}
+          <p className="mt-1 text-[12px] leading-[1.6] text-[var(--ink)]">
+            {detailNode.effectSummary}
+          </p>
+          {detailImproved && (
+            <p className="mt-1 text-[12px] font-medium text-[var(--gold)]">
+              强化效果：{detailImproved.bonusSummary}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Special Captain Talents Strip */}
+      {specialProfile && specialProfile.talents.length > 0 && (
+        <div className="border-t border-[var(--line)] pt-4">
+          <div className="mb-2.5 flex items-center gap-2">
+            <span className="text-[12px] font-medium text-[var(--sub)]">
+              特殊舰长天赋
+            </span>
+            <span className="tag gold">{specialProfile.talents.length} 项</span>
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {specialProfile.talents.map((t) => (
+              <div
+                key={t.code}
+                className="rounded-[8px] border border-[var(--line)] bg-[var(--hover)] px-3.5 py-2.5"
+              >
+                <div className="text-[13px] font-medium text-[var(--ink)]">
+                  {t.nameZh}
+                </div>
+                {t.triggerRegular && (
+                  <p className="mt-1 text-[12px] leading-[1.55] text-[var(--sub)]">
+                    随机战：{t.triggerRegular}
+                  </p>
+                )}
+                {t.triggerOperations && t.triggerOperations !== t.triggerRegular && (
+                  <p className="mt-0.5 text-[12px] leading-[1.55] text-[var(--faint)]">
+                    行动：{t.triggerOperations}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

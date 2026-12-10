@@ -1,242 +1,505 @@
-import { CaptainMark, cleanCaptainName } from '@/components/CaptainMark';
-import { useEffect, useState } from 'react';
-import { LockKeyhole, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Check, ChevronDown, X } from 'lucide-react';
 import {
+  CLASS_CODE_MAP,
   CLASS_LABEL_MAP,
   NATION_LABEL_MAP,
-  ROMAN_TIERS,
-  SHIP_CATEGORIES,
 } from '@shared/constants';
 import type { ShipClass } from '@shared/types';
-import type { Captain, RosterShip, ShipFrequency } from '@/types/domain';
-import { Checkbox } from '@/components/primitives/Checkbox';
-import { Segmented } from '@/components/primitives/Segmented';
-import { BuildTag } from '@/components/primitives/BuildTag';
+import type { Captain, RosterShip, SkillDataset } from '@/types/domain';
+import { cleanCaptainName } from '@/components/CaptainMark';
 import { calculateBuildPoints } from '@/engine/skillSimulator';
-import { skills } from './CaptainPoolPane';
+import rawSkills from '@/data/skills.zh-sg.json';
+
+const skillsData = rawSkills as unknown as SkillDataset;
+
+export const TIER_LABEL: Record<number, string> = {
+  11: '超级',
+  10: 'X',
+  9: 'IX',
+  8: 'VIII',
+  7: 'VII',
+  6: 'VI',
+  5: 'V',
+};
+
+export function formatTieredShipName(ship: Pick<RosterShip, 'tier' | 'name'>): string {
+  return `${TIER_LABEL[ship.tier] ?? ship.tier} ${ship.name}`;
+}
+
+const CAT_FULL_LABEL: Record<RosterShip['category'], string> = {
+  silver: '银币船',
+  premium: '金币船',
+  special: '特种船',
+};
+
+const RANK_ORDER = { legendary: 0, seasoned: 1, collab: 2, normal: 2 } as const;
+
+/** Combine legacy fields if `note` is empty so old records are never silently lost */
+export function getEffectiveShipNote(ship: RosterShip): string {
+  if (ship.note && ship.note.trim().length > 0) {
+    return ship.note;
+  }
+  const legacyParts = [ship.desiredBuildTag, ship.role, ship.upgradeNote]
+    .map((v) => v?.trim())
+    .filter((v): v is string => Boolean(v));
+  return legacyParts.join(' · ');
+}
 
 interface ShipDetailDrawerProps {
   ship: RosterShip | null;
-  captain?: Captain;
+  nationCaptains: Captain[];
+  allShips: Record<string, RosterShip>;
+  hasActiveModal?: boolean;
   onClose: () => void;
-  onSave: (patch: Partial<RosterShip>) => void;
-  onOpenBuild?: (captainId: string, shipClass: ShipClass) => void;
+  onSelectCaptain: (ship: RosterShip, captainId: string | null) => void;
+  onSaveNote: (shipId: string, note: string) => void;
+  onOpenCaptainSettings: (captainId: string, shipClass: ShipClass) => void;
 }
-
-const FREQ_OPTIONS: Array<{ value: ShipFrequency; label: string }> = [
-  { value: '', label: '未设' },
-  { value: '高频', label: '高频' },
-  { value: '常规', label: '常规' },
-  { value: '收藏', label: '收藏' },
-];
 
 export function ShipDetailDrawer({
   ship,
-  captain,
+  nationCaptains,
+  allShips,
+  hasActiveModal = false,
   onClose,
-  onSave,
-  onOpenBuild,
+  onSelectCaptain,
+  onSaveNote,
+  onOpenCaptainSettings,
 }: ShipDetailDrawerProps) {
-  const [desiredBuildTag, setDesiredBuildTag] = useState(ship?.desiredBuildTag ?? '');
-  const [role, setRole] = useState(ship?.role ?? '');
-  const [upgradeNote, setUpgradeNote] = useState(ship?.upgradeNote ?? '');
-  const [frequency, setFrequency] = useState<ShipFrequency>(ship?.frequency ?? '');
-  const [lockedAssignment, setLockedAssignment] = useState(!!ship?.lockedAssignment);
-  const [note, setNote] = useState(ship?.note ?? '');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [noteDraft, setNoteDraft] = useState('');
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+
+  const drawerRef = useRef<HTMLElement | null>(null);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const saveTimerRef = useRef<number | null>(null);
+  const fadeTimerRef = useRef<number | null>(null);
+  const dirtyRef = useRef<{ shipId: string; value: string } | null>(null);
+  const onSaveNoteRef = useRef(onSaveNote);
+  onSaveNoteRef.current = onSaveNote;
+
+  const flushPendingNote = () => {
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    if (dirtyRef.current) {
+      const { shipId, value } = dirtyRef.current;
+      dirtyRef.current = null;
+      onSaveNoteRef.current(shipId, value);
+    }
+  };
+
+  // Sync draft when switching ships (flushing any unsaved edit for previous ship first)
+  const currentShipId = ship?.id ?? null;
+  const effectiveNote = ship ? getEffectiveShipNote(ship) : '';
 
   useEffect(() => {
-    if (!ship) return;
-    setDesiredBuildTag(ship.desiredBuildTag ?? '');
-    setRole(ship.role ?? '');
-    setUpgradeNote(ship.upgradeNote ?? '');
-    setFrequency(ship.frequency ?? '');
-    setLockedAssignment(!!ship.lockedAssignment);
-    setNote(ship.note ?? '');
-  }, [ship]);
-
-  useEffect(() => {
-    if (!ship) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    setDropdownOpen(false);
+    setSaveState('idle');
+    setNoteDraft(effectiveNote);
+    return () => {
+      flushPendingNote();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [ship, onClose]);
+  }, [currentShipId]);
 
-  if (!ship) return null;
+  // Keep draft aligned if undo/redo externally updates the note while not actively editing
+  useEffect(() => {
+    if (!dirtyRef.current && currentShipId) {
+      setNoteDraft(effectiveNote);
+    }
+  }, [effectiveNote, currentShipId]);
 
-  const cat = SHIP_CATEGORIES.find((c) => c.id === ship.category);
-  const build = captain?.builds[ship.type];
-  const pts = build ? calculateBuildPoints(build.skillIds, skills) : 0;
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+      if (fadeTimerRef.current) window.clearTimeout(fadeTimerRef.current);
+    };
+  }, []);
+
+  // Close dropdown on click outside dropdown
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [dropdownOpen]);
+
+  // Close drawer on Esc or clicking outside drawer / ship rows / modal dialogs
+  useEffect(() => {
+    if (!ship) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || hasActiveModal) return;
+      if (dropdownOpen) {
+        setDropdownOpen(false);
+        return;
+      }
+      flushPendingNote();
+      onClose();
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      if (hasActiveModal) return;
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (drawerRef.current?.contains(target)) return;
+      if (target.closest('[data-ship-row]')) return;
+      if (target.closest('[data-modal-dialog]')) return;
+      flushPendingNote();
+      onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onMouseDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onMouseDown);
+    };
+  }, [ship, dropdownOpen, hasActiveModal, onClose]);
+
+  const sortedCaptains = useMemo(
+    () =>
+      [...nationCaptains].sort(
+        (a, b) =>
+          RANK_ORDER[a.rank] - RANK_ORDER[b.rank] ||
+          (b.level ?? -1) - (a.level ?? -1) ||
+          cleanCaptainName(a.name).localeCompare(cleanCaptainName(b.name), 'zh-Hans-CN'),
+      ),
+    [nationCaptains],
+  );
+
+  const assignedCaptain = useMemo(
+    () =>
+      ship?.assignedCaptainId
+        ? nationCaptains.find((c) => c.id === ship.assignedCaptainId) ?? null
+        : null,
+    [ship, nationCaptains],
+  );
+
+  const getCaptainOtherSilverName = (cap: Captain, targetShip: RosterShip): string | null => {
+    if (targetShip.category !== 'silver') return null;
+    const bound = Object.values(allShips).find(
+      (s) =>
+        s.category === 'silver' &&
+        s.id !== targetShip.id &&
+        (s.assignedCaptainId === cap.id || s.id === cap.boundSilverShipId),
+    );
+    if (bound) return formatTieredShipName(bound);
+    if (!cap.boundSilverShipId && cap.rawBoundShipText) {
+      return cap.rawBoundShipText;
+    }
+    return null;
+  };
+
+  const handleNoteChange = (nextVal: string) => {
+    if (!ship) return;
+    setNoteDraft(nextVal);
+    dirtyRef.current = { shipId: ship.id, value: nextVal };
+    setSaveState('saving');
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    const targetId = ship.id;
+    saveTimerRef.current = window.setTimeout(() => {
+      dirtyRef.current = null;
+      onSaveNoteRef.current(targetId, nextVal);
+      setSaveState('saved');
+      if (fadeTimerRef.current) window.clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = window.setTimeout(() => setSaveState('idle'), 2000);
+    }, 400);
+  };
+
+  const handleNoteBlur = () => {
+    if (!dirtyRef.current) return;
+    flushPendingNote();
+    setSaveState('saved');
+    if (fadeTimerRef.current) window.clearTimeout(fadeTimerRef.current);
+    fadeTimerRef.current = window.setTimeout(() => setSaveState('idle'), 2000);
+  };
+
+  const assignedBuild = ship && assignedCaptain ? assignedCaptain.builds[ship.type] : null;
+  const assignedPts = assignedBuild
+    ? calculateBuildPoints(assignedBuild.skillIds, skillsData)
+    : 0;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-900/14 backdrop-blur-[2px]"
-      onClick={onClose}
-    >
-      <aside
-        onClick={(e) => e.stopPropagation()}
-        className="glass-panel-strong thin-scroll flex h-full w-full max-w-md flex-col overflow-y-auto p-6"
-      >
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--glass-border)] pb-4">
-          <div>
-            <p className="font-mono-tech text-[10px] tracking-[0.2em] text-slate-400 uppercase">
-              {NATION_LABEL_MAP[ship.nation]} · {ROMAN_TIERS[ship.tier]} ·{' '}
-              {CLASS_LABEL_MAP[ship.type]} · {cat?.label}
-            </p>
-            <h3 className="font-editorial mt-1 text-[22px] text-slate-900">
-              {ship.name}
-            </h3>
-          </div>
-          <button
-            type="button"
-            aria-label="关闭详情"
-            onClick={onClose}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900/[0.05] hover:text-slate-800"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        {/* Assigned Captain & Linked Build Note */}
-        <div className="border-b border-[var(--glass-border)] py-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono-tech text-[10px] tracking-[0.18em] text-slate-400 uppercase">
-              当前指派舰长与加点
-            </span>
-            {captain && onOpenBuild && (
-              <button
-                type="button"
-                onClick={() => onOpenBuild(captain.id, ship.type)}
-                className="inline-flex cursor-pointer items-center gap-1 text-[11px] text-slate-900 hover:text-slate-900"
-              >
-                <Sparkles size={11} />
-                <span>编辑加点</span>
-              </button>
-            )}
-          </div>
-          {captain ? (
-            <div className="mt-2 space-y-2">
-              <div className="flex items-baseline gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-slate-900">
-                  <CaptainMark rank={captain.rank} favorite={captain.favorite} size={13} />
-                  <span className="truncate">{cleanCaptainName(captain.name)}</span>
-                </span>
-                <span className="font-mono-tech text-[11px] text-slate-400">
-                  {captain.level !== null ? `Lv.${captain.level}` : '未定级'}
-                </span>
-              </div>
-              <BuildTag
-                label={build?.label}
-                note={build?.note}
-                points={pts > 0 ? pts : undefined}
-                maxPoints={pts > 0 ? (captain.level ?? 21) : undefined}
-                size="md"
-              />
-            </div>
-          ) : (
-            <p className="mt-1.5 text-[12px] text-slate-400">暂未分配舰长</p>
-          )}
-        </div>
-
-        {/* Editable Fields */}
-        <form
-          className="flex flex-1 flex-col gap-4 pt-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSave({
-              desiredBuildTag: desiredBuildTag.trim() || undefined,
-              role: role.trim(),
-              upgradeNote: upgradeNote.trim(),
-              frequency,
-              lockedAssignment,
-              note: note.trim(),
-            });
+    <>
+      {/* Subtle backdrop on compact screens */}
+      {ship && (
+        <div
+          aria-hidden="true"
+          onClick={() => {
+            flushPendingNote();
             onClose();
           }}
-        >
-          <div className="space-y-1.5">
-            <label className="block text-[12px] text-slate-500">
-              期望流派标签（供智能分配按流派归并）
-            </label>
-            <input
-              type="text"
-              value={desiredBuildTag}
-              onChange={(e) => setDesiredBuildTag(e.target.value)}
-              placeholder="如：传统生存、副炮战列、公海炮巡"
-              className="h-9 w-full rounded-xl bg-white/75 px-3 text-[13px] text-slate-900 ring-1 ring-[var(--glass-border)] outline-none focus:bg-white focus:ring-[var(--glass-border-strong)]"
-            />
-          </div>
+          className="fixed inset-0 z-30 bg-[#1c1c1e]/15 lg:hidden"
+        />
+      )}
 
-          <div className="space-y-1.5">
-            <label className="block text-[12px] text-slate-500">常用度</label>
-            <Segmented<ShipFrequency>
-              value={frequency}
-              options={FREQ_OPTIONS}
-              onChange={setFrequency}
-              size="sm"
-            />
-          </div>
+      <aside
+        ref={drawerRef}
+        data-ship-drawer="true"
+        aria-hidden={!ship}
+        className={`fixed top-0 right-0 bottom-0 z-40 flex w-[410px] max-w-[92vw] flex-col border-l border-[var(--line)] bg-[var(--panel)] shadow-[-10px_0_30px_rgba(28,28,30,0.06)] transition-transform duration-200 ease-out ${
+          ship ? 'translate-x-0' : 'pointer-events-none translate-x-full'
+        }`}
+      >
+        {ship && (
+          <>
+            {/* 1. Top: Ship Basics */}
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] px-6 py-5">
+              <div className="min-w-0">
+                <p className="text-[12px] text-[var(--sub)]">
+                  <span>{NATION_LABEL_MAP[ship.nation]}</span>
+                  <span className="mx-1.5 text-[var(--faint)]">·</span>
+                  <span>{TIER_LABEL[ship.tier] ?? ship.tier} 级</span>
+                  <span className="mx-1.5 text-[var(--faint)]">·</span>
+                  <span>{CLASS_LABEL_MAP[ship.type]}</span>
+                  <span className="mx-1.5 text-[var(--faint)]">·</span>
+                  <span className={`cat-label ${ship.category}`}>
+                    {CAT_FULL_LABEL[ship.category]}
+                  </span>
+                </p>
+                <h3 className="mt-1 truncate text-[22px] font-semibold tracking-[-0.2px] text-[var(--ink)]">
+                  {ship.name}
+                </h3>
+              </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-[12px] text-slate-500">玩法定位</label>
-            <input
-              type="text"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              placeholder="如：推进抗线 / 雷达控点"
-              className="h-9 w-full rounded-xl bg-white/75 px-3 text-[13px] text-slate-900 ring-1 ring-[var(--glass-border)] outline-none focus:bg-white focus:ring-[var(--glass-border-strong)]"
-            />
-          </div>
+              <button
+                type="button"
+                aria-label="关闭抽屉"
+                onClick={() => {
+                  flushPendingNote();
+                  onClose();
+                }}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[var(--faint)] transition-colors hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+              >
+                <X size={16} />
+              </button>
+            </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-[12px] text-slate-500">特色配件 / 传奇插</label>
-            <input
-              type="text"
-              value={upgradeNote}
-              onChange={(e) => setUpgradeNote(e.target.value)}
-              placeholder="如：射速插 / 传奇插"
-              className="h-9 w-full rounded-xl bg-white/75 px-3 text-[13px] text-slate-900 ring-1 ring-[var(--glass-border)] outline-none focus:bg-white focus:ring-[var(--glass-border-strong)]"
-            />
-          </div>
+            {/* 2. Middle: Captain Selector */}
+            <div className="border-b border-[var(--line)] px-6 py-5">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-[12px] font-medium text-[var(--sub)]">
+                  指派舰长
+                </span>
+                {assignedCaptain && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      flushPendingNote();
+                      onOpenCaptainSettings(assignedCaptain.id, ship.type);
+                    }}
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent)] hover:underline"
+                  >
+                    <span>去设置该舰长</span>
+                    <ArrowRight size={12} />
+                  </button>
+                )}
+              </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-[12px] text-slate-500">战舰备注</label>
-            <textarea
-              rows={3}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="特色机制或配船备注…"
-              className="thin-scroll w-full resize-none rounded-xl bg-white/75 px-3 py-2 text-[12px] leading-5 text-slate-800 ring-1 ring-[var(--glass-border)] outline-none focus:bg-white focus:ring-[var(--glass-border-strong)]"
-            />
-          </div>
+              <div ref={dropdownRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={dropdownOpen}
+                  aria-haspopup="listbox"
+                  onClick={() => setDropdownOpen((v) => !v)}
+                  className="flex w-full items-center justify-between gap-2 rounded-[8px] border border-[var(--line)] bg-[var(--panel)] px-3 py-2.5 text-left transition-colors hover:border-[#d2d2ce] focus:border-[var(--accent)] focus:outline-none"
+                >
+                  {assignedCaptain ? (
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span
+                        className={`cap-dot ${
+                          assignedCaptain.rank === 'legendary' ? 'legendary' : ''
+                        }`}
+                      />
+                      <span className="truncate font-medium text-[var(--ink)]">
+                        {cleanCaptainName(assignedCaptain.name)}
+                      </span>
+                      {assignedCaptain.rank === 'legendary' && (
+                        <span className="tag gold">传奇</span>
+                      )}
+                      {assignedCaptain.rank === 'seasoned' && (
+                        <span className="tag">老练</span>
+                      )}
+                      {assignedCaptain.level !== null && (
+                        <span className="tabular-nums shrink-0 text-[12px] text-[var(--faint)]">
+                          Lv.{assignedCaptain.level}
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2 text-[var(--faint)]">
+                      <span className="cap-dot none" />
+                      <span>未分配（点击选择舰长）</span>
+                    </span>
+                  )}
 
-          <div className="flex items-center gap-2 pt-1">
-            <Checkbox
-              checked={lockedAssignment}
-              onChange={setLockedAssignment}
-              label="锁定当前分配（洗点智能重排时保护不动）"
-            />
-            {lockedAssignment && <LockKeyhole size={12} className="text-slate-400" />}
-          </div>
+                  <ChevronDown
+                    size={15}
+                    className={`shrink-0 text-[var(--faint)] transition-transform duration-150 ${
+                      dropdownOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
 
-          <div className="mt-auto flex items-center justify-end gap-2 border-t border-[var(--glass-border)] pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="h-8 cursor-pointer rounded-full bg-white/70 px-3.5 text-[12px] text-slate-600 ring-1 ring-[var(--glass-border)] hover:bg-white"
-            >
-              取消
-            </button>
-            <button
-              type="submit"
-              className="h-8 cursor-pointer rounded-full bg-slate-900 px-4 text-[12px] font-medium text-white hover:bg-slate-800"
-            >
-              保存更改
-            </button>
-          </div>
-        </form>
+                {dropdownOpen && (
+                  <div
+                    role="listbox"
+                    aria-label="选择本国舰长"
+                    className="thin-scroll absolute right-0 left-0 top-[calc(100%+6px)] z-50 max-h-[300px] overflow-y-auto rounded-[8px] border border-[var(--line)] bg-[var(--panel)] py-1 shadow-[0_10px_28px_rgba(28,28,30,0.1)]"
+                  >
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={!assignedCaptain}
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        if (ship.assignedCaptainId !== null) {
+                          onSelectCaptain(ship, null);
+                        }
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[13px] transition-colors hover:bg-[var(--hover)] ${
+                        !assignedCaptain ? 'bg-[var(--accent-soft)]' : ''
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 text-[var(--sub)]">
+                        <span className="cap-dot none" />
+                        <span>未分配（卸下舰长）</span>
+                      </span>
+                      {!assignedCaptain && (
+                        <Check size={14} className="shrink-0 text-[var(--accent)]" />
+                      )}
+                    </button>
+
+                    <div className="my-1 border-t border-[var(--line)]" />
+
+                    {sortedCaptains.length === 0 ? (
+                      <div className="px-3 py-4 text-center text-[12px] text-[var(--faint)]">
+                        当前国家暂无舰长，可前往「舰长设置」新增
+                      </div>
+                    ) : (
+                      sortedCaptains.map((cap) => {
+                        const isSelected = cap.id === ship.assignedCaptainId;
+                        const build = cap.builds[ship.type];
+                        const pts = build
+                          ? calculateBuildPoints(build.skillIds, skillsData)
+                          : 0;
+                        const otherSilver = getCaptainOtherSilverName(cap, ship);
+
+                        return (
+                          <button
+                            key={cap.id}
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onClick={() => {
+                              setDropdownOpen(false);
+                              if (!isSelected) {
+                                onSelectCaptain(ship, cap.id);
+                              }
+                            }}
+                            className={`flex w-full flex-col gap-0.5 px-3 py-2 text-left transition-colors hover:bg-[var(--hover)] ${
+                              isSelected ? 'bg-[var(--accent-soft)]' : ''
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="flex min-w-0 items-center gap-2">
+                                <span
+                                  className={`cap-dot ${
+                                    cap.rank === 'legendary' ? 'legendary' : ''
+                                  }`}
+                                />
+                                <span className="truncate text-[13px] font-medium text-[var(--ink)]">
+                                  {cleanCaptainName(cap.name)}
+                                </span>
+                                {cap.rank === 'legendary' && (
+                                  <span className="tag gold">传奇</span>
+                                )}
+                                {cap.rank === 'seasoned' && (
+                                  <span className="tag">老练</span>
+                                )}
+                              </span>
+                              <span className="tabular-nums flex shrink-0 items-center gap-1.5 text-[12px] text-[var(--faint)]">
+                                {cap.level !== null ? `Lv.${cap.level}` : ''}
+                                {isSelected && (
+                                  <Check size={14} className="text-[var(--accent)]" />
+                                )}
+                              </span>
+                            </div>
+
+                            {(build?.label || pts > 0 || otherSilver) && (
+                              <div className="flex items-center justify-between gap-2 pl-[14px] text-[11px] text-[var(--faint)]">
+                                <span className="truncate">
+                                  {build?.label ? build.label : ''}
+                                  {build?.label && pts > 0 ? ' · ' : ''}
+                                  {pts > 0 ? `${pts}pt` : ''}
+                                </span>
+                                {otherSilver && (
+                                  <span className="shrink-0 text-[var(--sub)]">
+                                    已绑 {otherSilver}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {assignedCaptain && (assignedBuild?.label || assignedPts > 0) && (
+                <p className="mt-2.5 text-[12px] text-[var(--sub)]">
+                  <span>{CLASS_CODE_MAP[ship.type]} 加点：</span>
+                  <span className="text-[var(--ink)]">
+                    {assignedBuild?.label || '已配置技能'}
+                  </span>
+                  {assignedPts > 0 && (
+                    <span className="tabular-nums text-[var(--faint)]">
+                      {' '}
+                      · {assignedPts} / 21 pt
+                    </span>
+                  )}
+                </p>
+              )}
+            </div>
+
+            {/* 3. Bottom: Tall Freeform Notes */}
+            <div className="flex min-h-0 flex-1 flex-col px-6 py-5">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <label
+                  htmlFor="ship-drawer-note"
+                  className="text-[12px] font-medium text-[var(--sub)]"
+                >
+                  战舰备注
+                </label>
+                <span className="text-[11px] text-[var(--faint)]">
+                  {saveState === 'saving' ? (
+                    '保存中…'
+                  ) : saveState === 'saved' ? (
+                    <span className="text-[var(--accent)]">已保存</span>
+                  ) : (
+                    '输入自动保存'
+                  )}
+                </span>
+              </div>
+
+              <textarea
+                id="ship-drawer-note"
+                value={noteDraft}
+                onChange={(e) => handleNoteChange(e.target.value)}
+                onBlur={handleNoteBlur}
+                placeholder="自由记录打法思路、升级品配件、加点偏好或任意备注…"
+                className="paper-input thin-scroll min-h-[240px] w-full flex-1 resize-none p-3 text-[13px] leading-[1.65]"
+              />
+            </div>
+          </>
+        )}
       </aside>
-    </div>
+    </>
   );
 }
