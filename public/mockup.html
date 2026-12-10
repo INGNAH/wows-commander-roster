@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>舰长调度 · 样稿</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --panel: #ffffff;
+    --ink: #1c1c1e;
+    --sub: #6e6e73;
+    --faint: #a1a1a6;
+    --line: #e8e8e6;
+    --accent: #2f6b55;
+    --accent-soft: #eaf2ee;
+    --gold: #b8892f;
+    --warn: #c2410c;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font: 14px/1.5 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink); background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  .app { display: grid; grid-template-columns: 240px 1fr; height: 100vh; }
+
+  /* ---------- 侧栏 ---------- */
+  aside { border-right: 1px solid var(--line); padding: 28px 16px; overflow-y: auto; display: flex; flex-direction: column; }
+  .swatches { margin-top: auto; padding: 24px 10px 0; }
+  .swatches .row-s { display: flex; gap: 8px; margin-top: 8px; }
+  .sw { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .sw.on { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .sw-name { font-size: 12px; color: var(--sub); margin-top: 8px; }
+  .brand { padding: 0 10px 24px; }
+  .brand h1 { font-size: 16px; font-weight: 600; letter-spacing: .2px; }
+  .brand p { font-size: 12px; color: var(--faint); margin-top: 2px; }
+  .nav-label { font-size: 11px; color: var(--faint); padding: 0 10px 8px; letter-spacing: .5px; }
+  .nation {
+    width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center;
+    gap: 2px 8px; padding: 8px 10px; border-radius: 8px; text-align: left;
+  }
+  .nation:hover { background: #efefed; }
+  .nation.active { background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
+  .nation .name { font-weight: 500; }
+  .nation .count { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .nation .bar { grid-column: 1 / -1; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .nation .bar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+  .nation.active .bar i { background: var(--accent); }
+
+  /* ---------- 主区 ---------- */
+  main { overflow-y: auto; padding: 32px 48px 64px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+  .head h2 { font-size: 28px; font-weight: 600; letter-spacing: -.3px; }
+  .head .meta { color: var(--sub); font-size: 13px; margin-top: 4px; }
+  .stats { display: flex; gap: 36px; }
+  .stat b { display: block; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--sub); }
+  .stat.warn b { color: var(--warn); }
+
+  .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: #ececea; border-radius: 8px; padding: 3px; }
+  .seg button { padding: 5px 12px; border-radius: 6px; font-size: 13px; color: var(--sub); }
+  .seg button.on { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .search {
+    margin-left: auto; width: 220px; padding: 7px 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--panel); font: inherit; outline: none;
+  }
+  .search:focus { border-color: var(--accent); }
+
+  .group { margin-bottom: 28px; }
+  .group h3 {
+    font-size: 12px; font-weight: 500; color: var(--sub); letter-spacing: .5px;
+    display: flex; gap: 8px; align-items: baseline; padding: 0 4px 8px;
+  }
+  .group h3 em { font-style: normal; color: var(--faint); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .row {
+    display: grid; grid-template-columns: 44px 1fr 72px 1.2fr; align-items: center;
+    padding: 11px 16px; border-top: 1px solid var(--line);
+  }
+  .row:first-child { border-top: 0; }
+  .row:hover { background: #fafaf9; }
+  .cls { font-size: 11px; font-weight: 600; color: var(--sub); letter-spacing: .5px; }
+  .ship { font-weight: 500; }
+  .cat { font-size: 12px; color: var(--faint); }
+  .cat.premium { color: var(--gold); }
+  .cat.special { color: #8a6a3a; }
+  .cap { display: flex; align-items: center; gap: 8px; justify-self: start; }
+  .cap .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .cap.legendary .dot { background: var(--gold); }
+  .cap.none { color: var(--faint); }
+  .cap.none .dot { background: transparent; border: 1px dashed var(--faint); }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+  .tag.gold { background: #f8f1e3; color: var(--gold); }
+  .empty { padding: 60px 0; text-align: center; color: var(--faint); }
+
+  @media (max-width: 820px) {
+    .app { grid-template-columns: 1fr; height: auto; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 24px 20px; }
+    .head { flex-direction: column; align-items: flex-start; }
+    .search { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <h1>舰长调度</h1>
+      <p id="updated">读取中…</p>
+    </div>
+    <div class="nav-label">国家</div>
+    <div id="nations"></div>
+    <div class="swatches">
+      <div class="nav-label" style="padding:0">强调色</div>
+      <div class="row-s" id="swatches"></div>
+      <div class="sw-name" id="swName"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="head">
+      <div>
+        <h2 id="title">—</h2>
+        <div class="meta" id="subtitle"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="seg" id="classSeg"></div>
+      <div class="seg" id="stateSeg"></div>
+      <input class="search" id="q" placeholder="搜索舰船或舰长" />
+    </div>
+
+    <div id="list"></div>
+  </main>
+</div>
+
+<script>
+const NATIONS = [
+  ['usa','美国'],['japan','日本'],['ussr','苏联'],['germany','德国'],['uk','英国'],
+  ['france','法国'],['italy','意大利'],['pan_asia','泛亚'],['europe','欧洲'],
+  ['pan_america','泛美'],['netherlands','荷兰'],['commonwealth','英联邦'],['spain','西班牙'],
+];
+const CLASSES = [
+  ['all','全部'],['Battleship','BB'],['Cruiser','CA'],['Destroyer','DD'],['AirCarrier','CV'],['Submarine','SS'],
+];
+const CLASS_CODE = { Battleship:'BB', Cruiser:'CA', Destroyer:'DD', AirCarrier:'CV', Submarine:'SS' };
+const CAT_LABEL = { silver:'银币', premium:'金币', special:'特种' };
+const TIER = { 11:'超级', 10:'X', 9:'IX', 8:'VIII', 7:'VII', 6:'VI', 5:'V' };
+const STATES = [['all','全部'],['assigned','已分配'],['open','待分配']];
+
+const state = { nation: 'usa', cls: 'all', st: 'all', q: '' };
+let data = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cleanName = (n) => String(n || '').replace(/^[★☆✦]\s*/, '');
+
+function seg(el, items, key) {
+  el.innerHTML = items.map(([v, l]) =>
+    `<button data-v="${v}" class="${state[key] === v ? 'on' : ''}">${l}</button>`).join('');
+  el.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    state[key] = b.dataset.v; render();
+  };
+}
+
+function renderNations(ships) {
+  $('nations').innerHTML = NATIONS.map(([id, label]) => {
+    const list = ships.filter(s => s.nation === id);
+    const done = list.filter(s => s.assignedCaptainId).length;
+    const pct = list.length ? Math.round(done / list.length * 100) : 0;
+    return `<button class="nation ${state.nation === id ? 'active' : ''}" data-id="${id}">
+      <span class="name">${label}</span>
+      <span class="count">${done}/${list.length}</span>
+      <span class="bar"><i style="width:${pct}%"></i></span>
+    </button>`;
+  }).join('');
+}
+
+function render() {
+  const ships = Object.values(data.ships);
+  const caps = data.captains;
+  renderNations(ships);
+  seg($('classSeg'), CLASSES, 'cls');
+  seg($('stateSeg'), STATES, 'st');
+
+  const label = NATIONS.find(n => n[0] === state.nation)[1];
+  const inNation = ships.filter(s => s.nation === state.nation);
+  const nationCaps = Object.values(caps).filter(c => (c.nations || []).includes(state.nation));
+  const assigned = inNation.filter(s => s.assignedCaptainId).length;
+  const usedCaps = new Set(inNation.map(s => s.assignedCaptainId).filter(Boolean));
+
+  $('title').textContent = label;
+  $('subtitle').textContent = `${inNation.length} 艘在港战舰 · ${nationCaps.length} 位舰长`;
+  $('stats').innerHTML = `
+    <div class="stat"><b>${inNation.length ? Math.round(assigned / inNation.length * 100) : 0}%</b><span>分配率</span></div>
+    <div class="stat"><b>${assigned}</b><span>已分配</span></div>
+    <div class="stat ${inNation.length - assigned ? 'warn' : ''}"><b>${inNation.length - assigned}</b><span>待分配</span></div>
+    <div class="stat"><b>${nationCaps.length - usedCaps.size}</b><span>空闲舰长</span></div>`;
+
+  const q = state.q.trim().toLowerCase();
+  const filtered = inNation.filter(s => {
+    if (state.cls !== 'all' && s.type !== state.cls) return false;
+    if (state.st === 'assigned' && !s.assignedCaptainId) return false;
+    if (state.st === 'open' && s.assignedCaptainId) return false;
+    if (q) {
+      const capName = s.assignedCaptainId ? cleanName(caps[s.assignedCaptainId]?.name) : '';
+      if (!(s.name.toLowerCase().includes(q) || capName.toLowerCase().includes(q))) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) { $('list').innerHTML = `<div class="empty">没有符合条件的战舰</div>`; return; }
+
+  const tiers = [...new Set(filtered.map(s => s.tier))].sort((a, b) => b - a);
+  const order = Object.keys(CLASS_CODE);
+  $('list').innerHTML = tiers.map(t => {
+    const rows = filtered.filter(s => s.tier === t)
+      .sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type) || a.name.localeCompare(b.name, 'zh'));
+    const done = rows.filter(s => s.assignedCaptainId).length;
+    return `<section class="group">
+      <h3>${TIER[t] || t} 级 <em>${done}/${rows.length}</em></h3>
+      <div class="card">${rows.map(row).join('')}</div>
+    </section>`;
+  }).join('');
+
+  function row(s) {
+    const c = s.assignedCaptainId ? caps[s.assignedCaptainId] : null;
+    let capHtml;
+    if (c) {
+      const tag = c.rank === 'legendary' ? '<span class="tag gold">传奇</span>'
+                : c.rank === 'seasoned' ? '<span class="tag">老练</span>' : '';
+      capHtml = `<span class="cap ${c.rank || ''}"><span class="dot"></span>${esc(cleanName(c.name))}${tag}</span>`;
+    } else {
+      capHtml = `<span class="cap none"><span class="dot"></span>未分配</span>`;
+    }
+    return `<div class="row">
+      <span class="cls">${CLASS_CODE[s.type] || ''}</span>
+      <span class="ship">${esc(s.name)}</span>
+      <span class="cat ${s.category}">${CAT_LABEL[s.category] || ''}</span>
+      ${capHtml}
+    </div>`;
+  }
+}
+
+$('nations').onclick = (e) => {
+  const b = e.target.closest('.nation'); if (!b) return;
+  state.nation = b.dataset.id; render();
+};
+$('q').oninput = (e) => { state.q = e.target.value; render(); };
+
+const ACCENTS = [
+  ['墨绿', '#2f6b55', '#eaf2ee'],
+  ['海军靛', '#3b4a7a', '#eceef6'],
+  ['砖红', '#b0463a', '#f8ecea'],
+  ['琥珀橙', '#c96a1b', '#fbf0e6'],
+  ['石墨黑', '#2b2b2e', '#efefef'],
+  ['紫灰', '#6b5b8c', '#f0edf5'],
+];
+function applyAccent(i) {
+  const [name, c, soft] = ACCENTS[i] || ACCENTS[0];
+  document.documentElement.style.setProperty('--accent', c);
+  document.documentElement.style.setProperty('--accent-soft', soft);
+  localStorage.setItem('mockup-accent', i);
+  $('swatches').innerHTML = ACCENTS.map(([n, col], k) =>
+    `<button class="sw ${k === i ? 'on' : ''}" title="${n}" data-k="${k}" style="background:${col}"></button>`).join('');
+  $('swName').textContent = `${name} ${c}`;
+}
+$('swatches').onclick = (e) => {
+  const b = e.target.closest('.sw'); if (b) applyAccent(+b.dataset.k);
+};
+applyAccent(+(localStorage.getItem('mockup-accent') || 0));
+
+fetch('./data/port-seed.json')
+  .then(r => r.json())
+  .then(json => {
+    data = json;
+    $('updated').textContent = `港口数据 ${json.portUpdatedAt || ''}`;
+    render();
+  })
+  .catch(err => { $('list').innerHTML = `<div class="empty">数据读取失败：${esc(err.message)}</div>`; });
+</script>
+</body>
+</html>

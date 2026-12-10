@@ -1,0 +1,896 @@
+{
+  "generatedAt": "2026-12-10T05:57:18.538863+00:00",
+  "moSource": "global.mo",
+  "profiles": [
+    {
+      "id": "halsey",
+      "moCode": "PAW102",
+      "nation": "usa",
+      "rank": "legendary",
+      "displayName": "★ 威廉·哈尔西",
+      "matchPatterns": [
+        "哈尔西",
+        "Halsey"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_GM_SHELL_RELOAD",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser"
+          ],
+          "bonusSummary": "切弹时间缩短强化至 -60%"
+        },
+        {
+          "moKey": "IDS_SKILL_GM_TURN",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "主炮回转速度强化提升"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PAW102_1_2",
+          "nameZh": "不屈不挠",
+          "triggerRegular": "对6艘战舰造成伤害时激活。对每艘战舰造成的伤害必须至少为其基础生命值的20%。\n\n每场战斗可激活一次。",
+          "triggerOperations": "对9艘战舰造成伤害时激活。对每艘战舰造成的伤害必须至少为其基础生命值的20%。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PAW102_2_8",
+          "nameZh": "速度即生命",
+          "triggerRegular": "造成的鱼雷伤害达到指定数值时激活。",
+          "triggerOperations": "造成的鱼雷伤害达到指定数值时激活。"
+        }
+      ]
+    },
+    {
+      "id": "john_doe",
+      "nation": "usa",
+      "rank": "seasoned",
+      "displayName": "☆ 多伊兄弟",
+      "matchPatterns": [
+        "多伊",
+        "Doe"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_GM_SHELL_RELOAD",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser"
+          ],
+          "bonusSummary": "切弹时间缩短强化至 -60%"
+        },
+        {
+          "moKey": "IDS_SKILL_GM_TURN",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "主炮回转速度强化提升"
+        }
+      ],
+      "talents": []
+    },
+    {
+      "id": "yamamoto",
+      "moCode": "PJW018",
+      "nation": "japan",
+      "rank": "legendary",
+      "displayName": "★ 山本五十六",
+      "matchPatterns": [
+        "山本五十六",
+        "Yamamoto"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_GM_TURN",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "主炮回转速度强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_DEFENSE_CRIT_PROBABILITY",
+          "shipClasses": [
+            "Battleship",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "配件瘫痪风险降低强化至 -45%"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PJW018_1_1_2",
+          "nameZh": "复苏之风",
+          "triggerRegular": "击毁特定数量的战舰时激活。",
+          "triggerOperations": "击毁特定数量的战舰时激活。"
+        },
+        {
+          "code": "PJW018_2_0_21",
+          "nameZh": "紧急储备",
+          "triggerRegular": "在您于战斗中率先击毁或协助摧毁一艘战舰时激活。",
+          "triggerOperations": "在您于战斗中率先击毁或协助摧毁一艘战舰时激活。"
+        }
+      ]
+    },
+    {
+      "id": "suzuki",
+      "nation": "japan",
+      "rank": "seasoned",
+      "displayName": "☆ 铃木兄弟",
+      "matchPatterns": [
+        "铃木",
+        "Suzuki"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_DEFENSE_HP",
+          "shipClasses": [
+            "Cruiser",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "每级额外生命值强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_DEFENSE_CRIT_PROBABILITY",
+          "shipClasses": [
+            "Battleship",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "配件瘫痪风险降低强化至 -45%"
+        }
+      ],
+      "talents": []
+    },
+    {
+      "id": "kuznetsov",
+      "moCode": "PRW406",
+      "nation": "ussr",
+      "rank": "legendary",
+      "displayName": "★ 尼古拉·库兹涅佐夫",
+      "matchPatterns": [
+        "库兹涅佐夫",
+        "Kuznetsov"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_CONSUMABLES_RELOAD",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "消耗品装填缩短强化至 -10%"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PRW406_1_1_5_6",
+          "nameZh": "胜利意志",
+          "triggerRegular": "战舰生命值降至10%或以下时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "战舰生命值降至10%或以下时激活。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PRW406_2_0_21",
+          "nameZh": "紧急储备",
+          "triggerRegular": "在您于战斗中率先击毁或协助摧毁一艘战舰时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "在您于战斗中率先击毁或协助摧毁一艘战舰时激活。\n\n每场战斗可激活一次。"
+        }
+      ]
+    },
+    {
+      "id": "znamensky",
+      "nation": "ussr",
+      "rank": "seasoned",
+      "displayName": "☆ 兹纳缅斯基兄弟",
+      "matchPatterns": [
+        "兹纳缅斯基",
+        "Znamensky"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_GM_TURN",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "主炮回转速度强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_DEFENSE_CRIT_PROBABILITY",
+          "shipClasses": [
+            "Battleship",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "配件瘫痪风险降低强化至 -45%"
+        },
+        {
+          "moKey": "IDS_SKILL_DETECTION_TORPEDO_RANGE",
+          "shipClasses": [
+            "Battleship"
+          ],
+          "bonusSummary": "警觉性鱼雷捕获强化提升"
+        }
+      ],
+      "talents": []
+    },
+    {
+      "id": "lutjens",
+      "moCode": "PGW103",
+      "nation": "germany",
+      "rank": "legendary",
+      "displayName": "★ 君特·吕特晏斯",
+      "matchPatterns": [
+        "吕特晏斯",
+        "Lütjens",
+        "Lutjens"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_DEFENSE_CRIT_PROBABILITY",
+          "shipClasses": [
+            "Battleship",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "预防性维护强化至 -45%"
+        },
+        {
+          "moKey": "IDS_SKILL_GM_TURN",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "齿轮润滑转炮强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_PLANES_SPEED",
+          "shipClasses": [
+            "AirCarrier"
+          ],
+          "bonusSummary": "改进型引擎飞机速度强化至 +7.5%"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PGW103_1_13",
+          "nameZh": "主炮组装填手",
+          "triggerRegular": "用主炮炮弹命中敌方战舰140次时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "用主炮炮弹命中敌方战舰140次时激活。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PGW103_2_14",
+          "nameZh": "副炮组装填手",
+          "triggerRegular": "用副炮炮弹命中敌方战舰100次时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "用副炮炮弹命中敌方战舰100次时激活。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PGW103_3_12",
+          "nameZh": "航空装备专家",
+          "triggerRegular": "用任意飞机武器命中敌方战舰30次时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "用任意飞机武器命中敌方战舰30次时激活。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PGW103_4_1",
+          "nameZh": "化险为夷",
+          "triggerRegular": "每发现3艘战舰时激活。\n\n此天赋作用时间的秒数与战舰的等级数相等。",
+          "triggerOperations": "每发现3艘战舰时激活。\n\n此天赋作用时间的秒数与战舰的等级数相等。"
+        }
+      ]
+    },
+    {
+      "id": "hipper",
+      "nation": "germany",
+      "rank": "seasoned",
+      "displayName": "☆ 弗朗茨·冯·希佩尔",
+      "matchPatterns": [
+        "希佩尔",
+        "Hipper"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_DETECTION_TORPEDO_RANGE",
+          "shipClasses": [
+            "Battleship"
+          ],
+          "bonusSummary": "警觉性强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_PLANES_DEFENSE_DAMAGE_BUBBLES",
+          "shipClasses": [
+            "AirCarrier"
+          ],
+          "bonusSummary": "增强型飞机装甲强化提升"
+        }
+      ],
+      "talents": []
+    },
+    {
+      "id": "cunningham",
+      "moCode": "PBW100",
+      "nation": "uk",
+      "rank": "legendary",
+      "displayName": "★ Andrew Cunningham",
+      "matchPatterns": [
+        "Cunningham",
+        "康宁汉姆"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_CONSUMABLES_RELOAD",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "消耗品专员冷却强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_PLANES_DEFENSE_DAMAGE_CONSTANT",
+          "shipClasses": [
+            "AirCarrier"
+          ],
+          "bonusSummary": "飞机装甲持续防空减伤强化"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PBW100_1_2",
+          "nameZh": "水火无情",
+          "triggerRegular": "造成60,000点起火与进水伤害时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "造成60,000点起火与进水伤害时激活。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PBW100_2_8_15",
+          "nameZh": "快如闪电",
+          "triggerRegular": "造成进水的次数达到指定次数时激活。",
+          "triggerOperations": "造成进水的次数达到指定次数时激活。"
+        },
+        {
+          "code": "PBW100_3_0_21",
+          "nameZh": "掠夺装备",
+          "triggerRegular": "击毁2艘战舰时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "击毁4艘战舰时激活。\n\n每场战斗可激活一次。"
+        }
+      ]
+    },
+    {
+      "id": "dunkirk",
+      "nation": "uk",
+      "rank": "seasoned",
+      "displayName": "☆ Dunkirk 兄弟",
+      "matchPatterns": [
+        "Dunkirk",
+        "敦刻尔克"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_CONSUMABLES_RELOAD",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "消耗品专员强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_GM_TURN",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "齿轮润滑强化提升"
+        }
+      ],
+      "talents": []
+    },
+    {
+      "id": "auboyneau",
+      "moCode": "PFW405",
+      "nation": "france",
+      "rank": "legendary",
+      "displayName": "★ Philippe Auboyneau",
+      "matchPatterns": [
+        "Auboyneau",
+        "奥博诺"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_DEFENSE_HP",
+          "shipClasses": [
+            "Cruiser",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "生存专家每级生命值强化提升"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PFW405_1_2",
+          "nameZh": "气焰熏天",
+          "triggerRegular": "在您对一艘敌方战舰造成不少于其基础生命值50%的伤害，并在之后5秒内将其击毁时激活。\n\n每场战斗最多可激活3次。",
+          "triggerOperations": "在您对一艘敌方战舰造成至少相当于其基础生命值33%的伤害，并在5秒内将其击毁时激活。\n\n每场战斗最多可激活3次。"
+        },
+        {
+          "code": "PFW405_2_7",
+          "nameZh": "水火肆虐",
+          "triggerRegular": "占领或协助占领关键区域时激活。\n\n每场战斗最多可激活10次。",
+          "triggerOperations": "占领或协助占领关键区域时激活。\n\n每场战斗最多可激活5次。"
+        },
+        {
+          "code": "PFW405_3_8",
+          "nameZh": "勇往直前",
+          "triggerRegular": "每受到2,000,000点潜在伤害时激活。\n\n每场战斗最多可激活4次。",
+          "triggerOperations": "每受到500,000点潜在伤害时激活。\n\n每场战斗最多可激活4次。"
+        }
+      ]
+    },
+    {
+      "id": "honore",
+      "nation": "france",
+      "rank": "seasoned",
+      "displayName": "☆ Honoré 兄弟",
+      "matchPatterns": [
+        "Honoré",
+        "Honore"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "肾上腺素飙升强化至每 1% 血量 -0.25%"
+        },
+        {
+          "moKey": "IDS_SKILL_GM_TURN",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "齿轮润滑强化提升"
+        }
+      ],
+      "talents": []
+    },
+    {
+      "id": "sansonetti",
+      "moCode": "PIW101",
+      "nation": "italy",
+      "rank": "legendary",
+      "displayName": "★ Luigi Sansonetti",
+      "matchPatterns": [
+        "Sansonetti",
+        "桑索内蒂"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_GM_SHELL_RELOAD",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser"
+          ],
+          "bonusSummary": "火炮装填手切弹强化至 -60%"
+        },
+        {
+          "moKey": "IDS_SKILL_TORPEDO_SPEED",
+          "shipClasses": [
+            "Cruiser",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "鱼雷加速强化至 +7%"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PIW101_1_13",
+          "nameZh": "疾速射击",
+          "triggerRegular": "对6艘战舰造成伤害时激活。对每艘战舰造成的伤害必须至少为其基础生命值的20%。\n\n每场战斗可激活一次。",
+          "triggerOperations": "对9艘战舰造成伤害时激活。对每艘战舰造成的伤害必须至少为其基础生命值的20%。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PIW101_2_9",
+          "nameZh": "火力增程",
+          "triggerRegular": "击毁一艘战舰时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "击毁一艘战舰时激活。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PIW101_3_10_21",
+          "nameZh": "隐藏储备",
+          "triggerRegular": "用主炮炮弹命中敌方战舰100次时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "用主炮炮弹命中敌方战舰100次时激活。\n\n每场战斗可激活一次。"
+        }
+      ]
+    },
+    {
+      "id": "bergamini",
+      "nation": "italy",
+      "rank": "seasoned",
+      "displayName": "☆ Carlo Bergamini",
+      "matchPatterns": [
+        "Bergamini"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_DEFENCE_CRIT_FIRE_FLOODING",
+          "shipClasses": [
+            "Battleship"
+          ],
+          "bonusSummary": "基本存活性修复加速强化"
+        }
+      ],
+      "talents": []
+    },
+    {
+      "id": "sa_zhenbing",
+      "moCode": "PZW426",
+      "nation": "pan_asia",
+      "rank": "legendary",
+      "displayName": "★ 萨镇冰",
+      "matchPatterns": [
+        "萨镇冰"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_DETECTION_TORPEDO_RANGE",
+          "shipClasses": [
+            "Battleship"
+          ],
+          "bonusSummary": "警觉性强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_CONSUMABLES_DURATION",
+          "shipClasses": [
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "消耗品强化持续时间提升"
+        },
+        {
+          "moKey": "IDS_SKILL_PLANES_DEFENSE_DAMAGE_BUBBLES",
+          "shipClasses": [
+            "AirCarrier"
+          ],
+          "bonusSummary": "增强型飞机装甲强化提升"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PZW426_1_2",
+          "nameZh": "高度警戒",
+          "triggerRegular": "在您的团队对您侦察到的目标造成至少相当于敌方团队总基础生命值20%的伤害，且您造成至少相当于敌方团队总基础生命值5%的直接伤害时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "在您的团队对您侦察到的战舰造成30,000点伤害，且您造成100,000点直接伤害时激活。\n\n每场战斗最多可激活2次。"
+        },
+        {
+          "code": "PZW426_2_18_19",
+          "nameZh": "鱼雷攻击专家",
+          "triggerRegular": "用鱼雷命中敌方战舰6次时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "用鱼雷命中敌方战舰9次时激活。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PZW426_3_17",
+          "nameZh": "紧急补给",
+          "triggerRegular": "每受到1,500,000点潜在伤害时激活。\n\n每场战斗最多可激活6次。",
+          "triggerOperations": "每受到1,000,000点潜在伤害时激活。\n\n每场战斗最多可激活6次。"
+        }
+      ]
+    },
+    {
+      "id": "rong",
+      "nation": "pan_asia",
+      "rank": "seasoned",
+      "displayName": "☆ Dà / Quán Róng",
+      "matchPatterns": [
+        "Róng",
+        "Rong"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_HE_FIRE_PROBABILITY",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "破坏专家起火率强化至 +1.5%"
+        },
+        {
+          "moKey": "IDS_SKILL_DEFENSE_HP",
+          "shipClasses": [
+            "Cruiser",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "生存专家强化提升"
+        }
+      ],
+      "talents": []
+    },
+    {
+      "id": "swirski",
+      "moCode": "PWW010",
+      "nation": "europe",
+      "rank": "legendary",
+      "displayName": "★ Jerzy Świrski",
+      "matchPatterns": [
+        "Świrski",
+        "Swirski"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "肾上腺素飙升强化至每 1% 血量 -0.25%"
+        },
+        {
+          "moKey": "IDS_SKILL_TORPEDO_SPEED",
+          "shipClasses": [
+            "Cruiser",
+            "Destroyer",
+            "Submarine"
+          ],
+          "bonusSummary": "鱼雷加速强化提升"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PWW010_1_11",
+          "nameZh": "鱼雷武器专家",
+          "triggerRegular": "每用鱼雷命中敌方战舰8次时激活。\n\n每场战斗最多可激活12次。",
+          "triggerOperations": "每用鱼雷命中敌方战舰8次时激活。\n\n每场战斗最多可激活12次。"
+        },
+        {
+          "code": "PWW010_2_16",
+          "nameZh": "防空炮专家",
+          "triggerRegular": "击落20架敌方飞机时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "击落20架敌方飞机时激活。\n\n每场战斗可激活一次。"
+        }
+      ]
+    },
+    {
+      "id": "lisboa",
+      "moCode": "PVW100",
+      "nation": "pan_america",
+      "rank": "legendary",
+      "displayName": "★ Joaquim Marques Lisboa",
+      "matchPatterns": [
+        "Lisboa",
+        "里斯本"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_TRIGGER_SPEED_BB",
+          "shipClasses": [
+            "Battleship"
+          ],
+          "bonusSummary": "隐蔽加速航速强化至 +12.5%"
+        },
+        {
+          "moKey": "IDS_SKILL_DETECTION_TORPEDO_RANGE",
+          "shipClasses": [
+            "Battleship"
+          ],
+          "bonusSummary": "警觉性鱼雷捕获强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_CONSUMABLES_RELOAD",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "消耗品专员强化提升"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PVW100_1_2",
+          "nameZh": "炮火不歇",
+          "triggerRegular": "用主炮和副炮炮弹命中敌方战舰175次时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "用主炮和副炮炮弹命中敌方战舰175次时激活。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PVW100_2_8_20",
+          "nameZh": "指挥有方",
+          "triggerRegular": "使用作战指令2次时激活，并填充作战指令的部分进度。\n\n效果持续至战斗结束为止。",
+          "triggerOperations": "使用作战指令2次时激活，并填充作战指令的部分进度。\n\n效果持续至战斗结束为止。"
+        }
+      ]
+    },
+    {
+      "id": "helfrich",
+      "moCode": "PHW100",
+      "nation": "netherlands",
+      "rank": "legendary",
+      "displayName": "★ Conrad Helfrich",
+      "matchPatterns": [
+        "Helfrich",
+        "赫尔弗里希"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_HE_FIRE_PROBABILITY",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "破坏专家强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_AA_PRIORITYSECTOR_DAMAGE_CONSTANT",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser"
+          ],
+          "bonusSummary": "集火训练防空与空袭强化"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PHW100_1_2_21",
+          "nameZh": "战斗狂热",
+          "triggerRegular": "造成60,000点起火与进水伤害时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "造成60,000点起火与进水伤害时激活。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PHW100_2_21",
+          "nameZh": "一日一舰的赫尔弗里奇",
+          "triggerRegular": "每对战舰造成50,000点伤害时激活。\n\n每场战斗最多可激活3次。",
+          "triggerOperations": "每对战舰造成50,000点伤害时激活。\n\n每场战斗最多可激活3次。"
+        },
+        {
+          "code": "PHW100_3_21",
+          "nameZh": "为祖国而战",
+          "triggerRegular": "用炸弹命中战舰50次时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "用炸弹命中战舰50次时激活。\n\n每场战斗可激活一次。"
+        }
+      ]
+    },
+    {
+      "id": "de_ruyter",
+      "nation": "netherlands",
+      "rank": "seasoned",
+      "displayName": "☆ Michiel de Ruyter",
+      "matchPatterns": [
+        "de Ruyter",
+        "德·鲁伊特"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_HE_FIRE_PROBABILITY",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "破坏专家强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_AA_PRIORITYSECTOR_DAMAGE_CONSTANT",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser"
+          ],
+          "bonusSummary": "集火训练强化提升"
+        }
+      ],
+      "talents": []
+    },
+    {
+      "id": "collins",
+      "moCode": "PUW100",
+      "nation": "commonwealth",
+      "rank": "legendary",
+      "displayName": "★ John Augustine Collins",
+      "matchPatterns": [
+        "Collins",
+        "柯林斯"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_CONSUMABLES_DURATION",
+          "shipClasses": [
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "消耗品强化持续时间提升"
+        },
+        {
+          "moKey": "IDS_SKILL_DEFENSE_HP",
+          "shipClasses": [
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "生存专家每级生命值强化提升"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PUW100_1_1",
+          "nameZh": "重整再战",
+          "triggerRegular": "战舰生命值降至10%或以下时激活。\n\n每场战斗可激活一次。",
+          "triggerOperations": "战舰生命值降至10%或以下时激活。\n\n每场战斗可激活一次。"
+        },
+        {
+          "code": "PUW100_2_8_10_21",
+          "nameZh": "愈战愈勇",
+          "triggerRegular": "每对战舰造成60,000点伤害时激活。\n\n每场战斗最多可激活3次。",
+          "triggerOperations": "每对战舰造成60,000点伤害时激活。\n\n每场战斗最多可激活3次。"
+        }
+      ]
+    },
+    {
+      "id": "cervera",
+      "moCode": "PSW100",
+      "nation": "spain",
+      "rank": "legendary",
+      "displayName": "★ Pascual Cervera y Topete",
+      "matchPatterns": [
+        "Pascual",
+        "Cervera",
+        "塞韦拉"
+      ],
+      "improvedSkills": [
+        {
+          "moKey": "IDS_SKILL_GM_TURN",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "齿轮润滑主炮回转强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_CONSUMABLES_RELOAD",
+          "shipClasses": [
+            "Battleship",
+            "Cruiser",
+            "Destroyer"
+          ],
+          "bonusSummary": "消耗品专员强化提升"
+        }
+      ],
+      "talents": [
+        {
+          "code": "PSW100_1_2",
+          "nameZh": "刚毅果决",
+          "triggerRegular": "每击毁或协助摧毁2艘敌方战舰时激活。\n\n每场战斗最多可激活4次。",
+          "triggerOperations": "每击毁或协助摧毁3艘战舰时激活。\n\n每场战斗最多可激活3次。"
+        },
+        {
+          "code": "PSW100_2_1_21_23",
+          "nameZh": "令出必行",
+          "triggerRegular": "战舰生命值降至总生命值的75%、50%和25%时激活（每个阈值各触发一次）。\n\n最多可激活3次。",
+          "triggerOperations": "战舰生命值降至总生命值的75%、50%和25%时激活（每个阈值各触发一次）。\n\n最多可激活3次。"
+        }
+      ]
+    }
+  ]
+}
