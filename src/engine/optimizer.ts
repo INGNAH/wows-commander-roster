@@ -1,4 +1,5 @@
 import type { Captain, OptimizerConfig, OptimizerResult, RosterShip, SpecialCaptainsDataset } from '../types/domain';
+import { getCaptainSpecialProfile } from './skillSimulator';
 
 const rankOrder = { legendary: 0, seasoned: 1, collab: 3, normal: 4 } as const;
 const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -17,7 +18,6 @@ export function runCaptainOptimizer(captainsInput: Record<string, Captain>, ship
   const eligible = Object.values(captains).filter(c => (config.scope === 'all' || c.nations.includes(config.scope)) && !config.excludedCaptainIds.includes(c.id) && (c.level === null ? config.minCaptainLevel <= 0 : c.level >= config.minCaptainLevel));
   const pidx = new Map(config.priorityCaptainIds.map((id, i) => [id, i]));
   const priority = (c: Captain) => pidx.get(c.id) ?? (config.priorityCaptainIds.length + 1000 - c.priorityWeight);
-  const specialProfiles = specialsData?.profiles ?? [];
   const beforeActive = new Set(Object.values(original).map(s => s.assignedCaptainId).filter((v): v is string => !!v)).size;
   const lockedCaptain = new Set<string>();
   if (config.respectLocks) for (const s of Object.values(ships)) if (s.lockedAssignment && s.assignedCaptainId) lockedCaptain.add(s.assignedCaptainId);
@@ -51,7 +51,7 @@ export function runCaptainOptimizer(captainsInput: Record<string, Captain>, ship
     const clusterAssigned = assignedCaptainsByCluster.get(clusterKey);
     const matching = (c: Captain) => (c.builds[ship.type].label || '').trim() === tag;
     const special = (c: Captain) => {
-      const profile = specialProfiles.find(p => p.id === c.specialProfileId || p.displayName === c.name);
+      const profile = specialsData ? getCaptainSpecialProfile(c, specialsData) : null;
       return !!profile?.improvedSkills.some(sk => sk.shipClasses.includes(ship.type));
     };
     return allowed.sort((a, b) => {

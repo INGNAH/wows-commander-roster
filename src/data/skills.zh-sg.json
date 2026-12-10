@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0-wg-official-zh_sg",
   "moSource": "global.mo",
-  "generatedAt": "2026-12-10T14:13:43.082Z",
+  "generatedAt": "2026-12-10T14:35:33.984Z",
   "notes": "5 舰种 116 格技能坐标与官方数值效果由 scripts/extract_skills_from_wg.mjs 直接从 WG 亚服 encyclopedia/crewskills 接口与客户端 zh_sg global.mo 同步校准（BB/CA/DD/CV 各 4×6，SS 4×5）。",
   "skillsByClass": {
     "Battleship": [

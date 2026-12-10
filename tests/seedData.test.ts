@@ -81,10 +81,12 @@ describe('Wave 1 Data Foundation Integrity', () => {
     );
     expect(legendaryWithTalents).toHaveLength(13);
 
-    // 100% of special-captains improvedSkills must exist in skills.zh-sg.json
+    // 100% of special-captains improvedSkills must exist in skills.zh-sg.json with explicit standard -> enhanced values
+    expect(specials.profiles.length).toBeGreaterThanOrEqual(25);
     for (const profile of specials.profiles) {
       for (const improved of profile.improvedSkills) {
         expect(improved.shipClasses.length).toBeGreaterThan(0);
+        expect(improved.bonusSummary).toContain('→');
         for (const shipClass of improved.shipClasses) {
           const targetId = `${shipClass}:${improved.moKey}`;
           expect(skills.skillsById[targetId]).toBeDefined();

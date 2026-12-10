@@ -51,10 +51,51 @@ export function canToggleSkill(shipClass: ShipClass, selectedIds: string[], targ
   return { allowed: true, nextSkillIds: next, cascadeRemovedIds };
 }
 
-export function getCaptainSpecialProfile(captain: Captain, specialsData: SpecialCaptainsDataset) {
-  return specialsData.profiles.find((profile) => profile.id === captain.specialProfileId)
-    ?? specialsData.profiles.find((profile) => profile.nation === captain.nations[0] && profile.matchPatterns.some((pattern) => captain.name.toLocaleLowerCase().includes(pattern.toLocaleLowerCase())))
-    ?? null;
+function normalizeCommanderName(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/^[★☆✦⭐\s]+/, '')
+    .replace(/[\u00a0\s]+/g, ' ')
+    .trim()
+    .toLocaleLowerCase();
+}
+
+const COLLAB_SEASONED_PROFILE_IDS = new Set([
+  'ovechkin_usa',
+  'ovechkin_ussr',
+  'pan_asia_rabbit',
+]);
+
+export function getCaptainSpecialProfile(
+  captain: Captain,
+  specialsData: SpecialCaptainsDataset,
+) {
+  if (captain.specialProfileId) {
+    const byId = specialsData.profiles.find(
+      (profile) => profile.id === captain.specialProfileId,
+    );
+    if (byId) return byId;
+  }
+
+  const normName = normalizeCommanderName(captain.name);
+  if (!normName) return null;
+
+  return (
+    specialsData.profiles.find((profile) => {
+      if (!captain.nations.includes(profile.nation)) return false;
+      if (
+        captain.rank === 'collab' &&
+        !COLLAB_SEASONED_PROFILE_IDS.has(profile.id)
+      ) {
+        return false;
+      }
+      return profile.matchPatterns.some((pattern) => {
+        const normPattern = normalizeCommanderName(pattern);
+        return normPattern.length > 0 && normName.includes(normPattern);
+      });
+    }) ?? null
+  );
 }
 
 export function getImprovedBonusForSkill(captain: Captain, shipClass: ShipClass, moKey: string, specialsData: SpecialCaptainsDataset) {

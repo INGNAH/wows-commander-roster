@@ -191,508 +191,725 @@ const TRIGGER_EFFECT_SUPPLEMENTS = {
 };
 
 /**
- * All 22 legendary & seasoned special captain profiles calibrated strictly against the official
- * 5-class WG skill trees (including Destroyer Gun Feeder & Submarine-specific skill moKeys).
+ * All 25 legendary & seasoned special commander profiles calibrated strictly against live
+ * WoWs GameParams (Patch 15.10+) + official Wiki + global.mo (zh_sg) names & talents.
+ *
+ * Every moNameKeys entry is verified directly against global.mo and merged into matchPatterns.
  */
 const SPECIAL_PROFILES_SPEC = [
+  // ================= USA =================
   {
     id: 'halsey',
     moCode: 'PAW102',
+    moNameKeys: ['IDS_HALSEY'],
     nation: 'usa',
     rank: 'legendary',
-    displayName: '★ 威廉·哈尔西',
-    matchPatterns: ['哈尔西', 'Halsey'],
+    displayName: '★ William F. Halsey Jr.',
+    matchPatterns: ['William F. Halsey Jr.', 'William F. Halsey', 'William Halsey', 'Halsey', '威廉·哈尔西', '哈尔西'],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_GM_SHELL_RELOAD',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '切弹时间缩短强化至 -60%',
+        bonusSummary: '主炮弹种切换时间 -40% → -60%',
       },
       {
         moKey: 'IDS_SKILL_GM_TURN',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '主炮回转速度强化提升',
+        bonusSummary: '主炮塔回转速度 BB +20% → +25%；CA/DD +15% → +20%',
       },
     ],
   },
   {
     id: 'john_doe',
+    moNameKeys: [
+      'IDS_SEAGAL',
+      'IDS_USACAP',
+      'IDS_JOHN_PAUL_JONES',
+      'IDS_ERNEST_E_EVANS',
+      'IDS_DAVID_FARRAGUT',
+    ],
     nation: 'usa',
     rank: 'seasoned',
-    displayName: '☆ 多伊兄弟',
-    matchPatterns: ['多伊', 'Doe'],
+    displayName: '☆ John / George Doe 等美系老练',
+    matchPatterns: [
+      'John Doe',
+      'George Doe',
+      'John Paul Jones',
+      'Ernest E. Evans',
+      'David Farragut',
+      '约翰·多伊',
+      '乔治·多伊',
+      '多伊',
+      '约翰·保罗·琼斯',
+      '欧内斯特·埃文斯',
+      '大卫·法拉格特',
+    ],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_GM_SHELL_RELOAD',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '切弹时间缩短强化至 -60%',
+        bonusSummary: '主炮弹种切换时间 -40% → -60%',
       },
       {
         moKey: 'IDS_SKILL_GM_TURN',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '主炮回转速度强化提升',
+        bonusSummary: '主炮塔回转速度 BB +20% → +25%；CA/DD +15% → +20%',
       },
     ],
   },
   {
+    id: 'ovechkin_usa',
+    moNameKeys: ['IDS_USAOVECHKIN', 'IDS_USAOVECHKINPREM', 'IDS_USAOVECHKINPREMHELL'],
+    nation: 'usa',
+    rank: 'seasoned',
+    displayName: '☆ Alexander Ovechkin（美系）',
+    matchPatterns: [
+      'Alexander Ovechkin',
+      'Ovechkin',
+      'Tsar Alexander',
+      '亚历山大·奥维契金',
+      '奥维契金',
+      '沙皇亚历山大',
+    ],
+    improvedSkills: [
+      {
+        moKey: 'IDS_SKILL_DEFENSE_HP',
+        shipClasses: ['Cruiser', 'Destroyer'],
+        bonusSummary: '每级血量 CA +450 → +500；DD +350 → +400',
+      },
+      {
+        moKey: 'IDS_SKILL_PLANES_HP',
+        shipClasses: ['AirCarrier'],
+        bonusSummary: '每级飞机血量 +25 → +30',
+      },
+      {
+        moKey: 'IDS_SKILL_GM_TURN',
+        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
+        bonusSummary: '主炮塔回转速度 BB +20% → +25%；CA/DD +15% → +20%',
+      },
+    ],
+  },
+
+  // ================= Japan =================
+  {
     id: 'yamamoto',
     moCode: 'PJW018',
+    moNameKeys: ['IDS_YAMAMOTO'],
     nation: 'japan',
     rank: 'legendary',
-    displayName: '★ 山本五十六',
-    matchPatterns: ['山本五十六', 'Yamamoto'],
+    displayName: '★ Yamamoto Isoroku',
+    matchPatterns: ['Yamamoto Isoroku', 'Isoroku Yamamoto', 'Yamamoto', '山本五十六'],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_GM_TURN',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '主炮回转速度强化提升',
+        bonusSummary: '主炮塔回转速度 BB +20% → +25%；CA/DD +15% → +20%',
       },
       {
         moKey: 'IDS_SKILL_DEFENSE_CRIT_PROBABILITY',
         shipClasses: ['Battleship', 'Destroyer', 'Submarine'],
-        bonusSummary: '配件瘫痪风险降低强化至 -45%',
+        bonusSummary: '配件瘫痪风险 -30% → -45%；副炮与防空炮存活性（BB/DD）+15% → +20%',
       },
     ],
   },
   {
     id: 'suzuki',
+    moNameKeys: [
+      'IDS_RAIZO_SUZUKI',
+      'IDS_TAKEO_SUZUKI',
+      'IDS_KEIZO_KOMURA',
+      'IDS_SEIICHI_ITO',
+      'IDS_KOSAKU_ARUGA',
+    ],
     nation: 'japan',
     rank: 'seasoned',
-    displayName: '☆ 铃木兄弟',
-    matchPatterns: ['铃木', 'Suzuki'],
+    displayName: '☆ Raizō / Takeo Suzuki 等日系老练',
+    matchPatterns: [
+      'Raizō Suzuki',
+      'Raizo Suzuki',
+      'Takeo Suzuki',
+      'Keizō Komura',
+      'Keizo Komura',
+      'Seiichi Itō',
+      'Seiichi Ito',
+      'Kōsaku Aruga',
+      'Kosaku Aruga',
+      'Suzuki',
+      '铃木',
+      '古村启藏',
+      '伊藤整一',
+      '有贺幸作',
+    ],
     improvedSkills: [
+      {
+        moKey: 'IDS_SKILL_CONSUMABLES_CRASHCREW_REGENCREW_RELOAD',
+        shipClasses: ['Battleship'],
+        bonusSummary: '伤害控制小组与维修小组冷却时间 -3% → -4%',
+      },
       {
         moKey: 'IDS_SKILL_DEFENSE_HP',
         shipClasses: ['Cruiser', 'Destroyer'],
-        bonusSummary: '每级额外生命值强化提升',
+        bonusSummary: '每级血量 CA +450 → +500；DD +350 → +400',
       },
       {
         moKey: 'IDS_SKILL_PLANES_HP',
         shipClasses: ['AirCarrier'],
-        bonusSummary: '每级额外飞机生命值强化提升',
-      },
-      {
-        moKey: 'IDS_SKILL_DEFENSE_CRIT_PROBABILITY',
-        shipClasses: ['Battleship', 'Destroyer', 'Submarine'],
-        bonusSummary: '配件瘫痪风险降低强化至 -45%',
+        bonusSummary: '每级飞机血量 +25 → +30',
       },
     ],
   },
+
+  // ================= USSR =================
   {
     id: 'kuznetsov',
     moCode: 'PRW406',
+    moNameKeys: ['IDS_KUZNETSOV'],
     nation: 'ussr',
     rank: 'legendary',
-    displayName: '★ 尼古拉·库兹涅佐夫',
-    matchPatterns: ['库兹涅佐夫', 'Kuznetsov'],
+    displayName: '★ Nikolay Kuznetsov',
+    matchPatterns: ['Nikolay Kuznetsov', 'Nikolai Kuznetsov', 'Kuznetsov', '尼古拉·库兹涅佐夫', '库兹涅佐夫'],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_CONSUMABLES_RELOAD',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '消耗品装填缩短强化至 -10%',
-      },
-      {
-        moKey: 'IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD',
-        shipClasses: ['Submarine'],
-        bonusSummary: '潜艇消耗品准备及冷却缩短强化提升',
+        bonusSummary: '消耗品准备及装填时间 -7.5% → -10%',
       },
     ],
   },
   {
     id: 'znamensky',
+    moNameKeys: ['IDS_MAYCAP', 'IDS_RUSCAP'],
     nation: 'ussr',
     rank: 'seasoned',
-    displayName: '☆ 兹纳缅斯基兄弟',
-    matchPatterns: ['兹纳缅斯基', 'Znamensky'],
+    displayName: '☆ Viktor / Vasiliy Znamensky',
+    matchPatterns: [
+      'Viktor Znamensky',
+      'Vasiliy Znamensky',
+      'Vasily Znamensky',
+      'Znamensky',
+      '维克托·兹纳缅斯基',
+      '瓦西里·兹纳缅斯基',
+      '兹纳缅斯基',
+    ],
     improvedSkills: [
       {
-        moKey: 'IDS_SKILL_GM_TURN',
-        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '主炮回转速度强化提升',
+        moKey: 'IDS_SKILL_CONSUMABLES_CRASHCREW_REGENCREW_RELOAD',
+        shipClasses: ['Battleship'],
+        bonusSummary: '伤害控制小组与维修小组冷却时间 -3% → -4%',
       },
       {
         moKey: 'IDS_SKILL_DEFENSE_CRIT_PROBABILITY',
         shipClasses: ['Battleship', 'Destroyer', 'Submarine'],
-        bonusSummary: '配件瘫痪风险降低强化至 -45%',
+        bonusSummary: '配件瘫痪风险 -30% → -45%；副炮与防空炮存活性（BB/DD）+15% → +20%',
       },
       {
-        moKey: 'IDS_SKILL_DETECTION_TORPEDO_RANGE',
-        shipClasses: ['Battleship'],
-        bonusSummary: '警觉性鱼雷捕获强化提升',
+        moKey: 'IDS_SKILL_GM_TURN',
+        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
+        bonusSummary: '主炮塔回转速度 BB +20% → +25%；CA/DD +15% → +20%',
       },
     ],
   },
   {
-    id: 'lutjens',
-    moCode: 'PGW103',
-    nation: 'germany',
-    rank: 'legendary',
-    displayName: '★ 君特·吕特晏斯',
-    matchPatterns: ['吕特晏斯', 'Lütjens', 'Lutjens'],
+    id: 'ovechkin_ussr',
+    moNameKeys: ['IDS_USSROVECHKIN'],
+    nation: 'ussr',
+    rank: 'seasoned',
+    displayName: '☆ Alexander Ovechkin（苏系）',
+    matchPatterns: ['Alexander Ovechkin', 'Ovechkin', '亚历山大·奥维契金', '奥维契金'],
     improvedSkills: [
       {
-        moKey: 'IDS_SKILL_DEFENSE_CRIT_PROBABILITY',
-        shipClasses: ['Battleship', 'Destroyer', 'Submarine'],
-        bonusSummary: '预防性维护强化至 -45%',
+        moKey: 'IDS_SKILL_DEFENSE_HP',
+        shipClasses: ['Cruiser', 'Destroyer'],
+        bonusSummary: '每级血量 CA +450 → +500；DD +350 → +400',
+      },
+      {
+        moKey: 'IDS_SKILL_PLANES_HP',
+        shipClasses: ['AirCarrier'],
+        bonusSummary: '每级飞机血量 +25 → +30',
       },
       {
         moKey: 'IDS_SKILL_GM_TURN',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '齿轮润滑转炮强化提升',
+        bonusSummary: '主炮塔回转速度 BB +20% → +25%；CA/DD +15% → +20%',
+      },
+    ],
+  },
+
+  // ================= Germany =================
+  {
+    id: 'lutjens',
+    moCode: 'PGW103',
+    moNameKeys: ['IDS_LUTJENS'],
+    nation: 'germany',
+    rank: 'legendary',
+    displayName: '★ Günther Lütjens',
+    matchPatterns: ['Günther Lütjens', 'Gunther Lutjens', 'Lütjens', 'Lutjens', '君特·吕特晏斯', '吕特晏斯'],
+    improvedSkills: [
+      {
+        moKey: 'IDS_SKILL_DEFENSE_CRIT_PROBABILITY',
+        shipClasses: ['Battleship', 'Destroyer', 'Submarine'],
+        bonusSummary: '配件瘫痪风险 -30% → -45%；副炮与防空炮存活性（BB/DD）+15% → +20%',
       },
       {
-        moKey: 'IDS_SKILL_PLANES_SPEED',
+        moKey: 'IDS_SKILL_GM_TURN',
+        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
+        bonusSummary: '主炮塔回转速度 BB +20% → +25%；CA/DD +15% → +20%',
+      },
+      {
+        moKey: 'IDS_SKILL_PLANES_FORSAGE_DURATION',
         shipClasses: ['AirCarrier'],
-        bonusSummary: '改进型引擎飞机速度强化至 +7.5%',
+        bonusSummary: '中队引擎增压持续时间 +5% → +7.5%',
       },
     ],
   },
   {
     id: 'hipper',
+    moNameKeys: ['IDS_GERCAP', 'IDS_GERCAPPREM', 'IDS_FRANZ_VON_HIPPER', 'IDS_ERNST_LINDEMANN'],
     nation: 'germany',
     rank: 'seasoned',
-    displayName: '☆ 弗朗茨·冯·希佩尔',
-    matchPatterns: ['希佩尔', 'Hipper'],
-    improvedSkills: [
-      {
-        moKey: 'IDS_SKILL_DETECTION_TORPEDO_RANGE',
-        shipClasses: ['Battleship'],
-        bonusSummary: '警觉性强化提升',
-      },
-      {
-        moKey: 'IDS_SKILL_PLANES_DEFENSE_DAMAGE_BUBBLES',
-        shipClasses: ['AirCarrier'],
-        bonusSummary: '增强型飞机装甲强化提升',
-      },
+    displayName: '☆ Franz / Reinhard von Jütland · Franz von Hipper 等德系老练',
+    matchPatterns: [
+      'Franz von Jütland',
+      'Reinhard von Jütland',
+      'von Jütland',
+      'von Jutland',
+      'Jütland',
+      'Jutland',
+      'Franz von Hipper',
+      'Ernst Lindemann',
+      '弗朗茨·冯·希佩尔',
+      '弗兰茨·冯·希佩尔',
+      '日德兰',
+      '恩斯特·林德曼',
+      '林德曼',
     ],
-  },
-  {
-    id: 'cunningham',
-    moCode: 'PBW100',
-    nation: 'uk',
-    rank: 'legendary',
-    displayName: '★ Andrew Cunningham',
-    matchPatterns: ['Cunningham', '康宁汉姆'],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_CONSUMABLES_RELOAD',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '消耗品专员冷却强化提升',
+        bonusSummary: '消耗品准备及装填时间 -7.5% → -10%',
       },
       {
-        moKey: 'IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD',
-        shipClasses: ['Submarine'],
-        bonusSummary: '潜艇消耗品专员冷却强化提升',
+        moKey: 'IDS_SKILL_DETECTION_TORPEDO_RANGE',
+        shipClasses: ['Battleship'],
+        bonusSummary: '鱼雷捕获范围 +25% → +35%（防雷鼓包减伤维持 +7%）',
+      },
+    ],
+  },
+
+  // ================= United Kingdom =================
+  {
+    id: 'cunningham',
+    moCode: 'PBW100',
+    moNameKeys: ['IDS_CUNNINGHAM'],
+    nation: 'uk',
+    rank: 'legendary',
+    displayName: '★ Andrew Cunningham',
+    matchPatterns: ['Andrew Cunningham', 'Cunningham', '安德鲁·康宁汉姆', '康宁汉姆'],
+    improvedSkills: [
+      {
+        moKey: 'IDS_SKILL_CONSUMABLES_RELOAD',
+        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
+        bonusSummary: '消耗品准备及装填时间 -7.5% → -10%',
       },
       {
         moKey: 'IDS_SKILL_PLANES_DEFENSE_DAMAGE_CONSTANT',
         shipClasses: ['AirCarrier'],
-        bonusSummary: '飞机装甲持续防空减伤强化',
+        bonusSummary: '飞机持续防空伤害减免 -10% → -11.5%',
       },
     ],
   },
   {
     id: 'dunkirk',
+    moNameKeys: ['IDS_DUNK_CAPN', 'IDS_UKCAP', 'IDS_DAVID_BEATTY', 'IDS_JOHN_LEACH'],
     nation: 'uk',
     rank: 'seasoned',
-    displayName: '☆ Dunkirk 兄弟',
-    matchPatterns: ['Dunkirk', '敦刻尔克'],
+    displayName: '☆ Jack / Bert Dunkirk · David Beatty · John Leach',
+    matchPatterns: [
+      'Jack Dunkirk',
+      'Bert Dunkirk',
+      'Dunkirk',
+      'David Beatty',
+      'John Leach',
+      '杰克·敦刻尔克',
+      '伯特·敦刻尔克',
+      '大卫·贝蒂',
+      '贝蒂',
+      '约翰·利奇',
+      '利奇',
+    ],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_CONSUMABLES_RELOAD',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '消耗品专员强化提升',
-      },
-      {
-        moKey: 'IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD',
-        shipClasses: ['Submarine'],
-        bonusSummary: '潜艇消耗品专员冷却强化提升',
+        bonusSummary: '消耗品准备及装填时间 -7.5% → -10%',
       },
       {
         moKey: 'IDS_SKILL_GM_TURN',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '齿轮润滑强化提升',
+        bonusSummary: '主炮塔回转速度 BB +20% → +25%；CA/DD +15% → +20%',
+      },
+      {
+        moKey: 'IDS_SKILL_CONSUMABLES_DURATION',
+        shipClasses: ['Cruiser', 'Destroyer'],
+        bonusSummary: '水听/雷达/烟雾/加速作用时间 +10% → +12.5%（总使用时间 +2.5% → +3%）',
       },
     ],
   },
+
+  // ================= France =================
   {
     id: 'auboyneau',
     moCode: 'PFW405',
+    moNameKeys: ['IDS_AUBOYNEAU'],
     nation: 'france',
     rank: 'legendary',
     displayName: '★ Philippe Auboyneau',
-    matchPatterns: ['Auboyneau', '奥博诺'],
+    matchPatterns: ['Philippe Auboyneau', 'Auboyneau', '菲利普·奥博诺', '奥博诺'],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_DEFENSE_HP',
         shipClasses: ['Cruiser', 'Destroyer'],
-        bonusSummary: '生存专家每级生命值强化提升',
+        bonusSummary: '每级血量 CA +450 → +500；DD +350 → +400',
       },
       {
         moKey: 'IDS_SKILL_PLANES_HP',
         shipClasses: ['AirCarrier'],
-        bonusSummary: '每级额外飞机生命值强化提升',
+        bonusSummary: '每级飞机血量 +25 → +30',
       },
     ],
   },
   {
     id: 'honore',
+    moNameKeys: ['IDS_FRANCE_CAP', 'IDS_FRANCECAPPREM'],
     nation: 'france',
     rank: 'seasoned',
-    displayName: '☆ Honoré 兄弟',
-    matchPatterns: ['Honoré', 'Honore'],
+    displayName: '☆ Jean-Jacques / Charles-Henri Honoré',
+    matchPatterns: [
+      'Jean-Jacques Honoré',
+      'Charles-Henri Honoré',
+      'Honoré',
+      'Honore',
+      '奥诺雷',
+    ],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '肾上腺素飙升强化至每 1% 血量 -0.25%',
-      },
-      {
-        moKey: 'IDS_SKILL_ARMAMENT_RELOAD_SUBMARINE',
-        shipClasses: ['Submarine'],
-        bonusSummary: '潜艇肾上腺素飙升强化提升',
+        bonusSummary: '每失去 1% 血量，武器装填与防空秒伤 -0.2% / +0.2% → -0.25% / +0.25%',
       },
       {
         moKey: 'IDS_SKILL_GM_TURN',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '齿轮润滑强化提升',
+        bonusSummary: '主炮塔回转速度 BB +20% → +25%；CA/DD +15% → +20%',
       },
     ],
   },
+
+  // ================= Italy =================
   {
     id: 'sansonetti',
     moCode: 'PIW101',
+    moNameKeys: ['IDS_SANSONETTI'],
     nation: 'italy',
     rank: 'legendary',
     displayName: '★ Luigi Sansonetti',
-    matchPatterns: ['Sansonetti', '桑索内蒂'],
+    matchPatterns: ['Luigi Sansonetti', 'Sansonetti', '路易吉·桑索内蒂', '桑索内蒂'],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_GM_SHELL_RELOAD',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '火炮装填手切弹强化至 -60%',
+        bonusSummary: '主炮弹种切换时间 -40% → -60%',
       },
       {
         moKey: 'IDS_SKILL_TORPEDO_SPEED',
         shipClasses: ['Cruiser', 'Destroyer'],
-        bonusSummary: '鱼雷加速强化至 +7%',
+        bonusSummary: '鱼雷航速 +5% → +7%',
+      },
+      {
+        moKey: 'IDS_SKILL_PLANES_TORPEDO_SPEED',
+        shipClasses: ['AirCarrier'],
+        bonusSummary: '航空鱼雷航速 +5% → +7%',
       },
     ],
   },
   {
     id: 'bergamini',
+    moNameKeys: ['IDS_CARLO_BERGAMINI'],
     nation: 'italy',
     rank: 'seasoned',
     displayName: '☆ Carlo Bergamini',
-    matchPatterns: ['Bergamini'],
+    matchPatterns: ['Carlo Bergamini', 'Bergamini', '卡洛·贝尔加米尼', '贝尔加米尼'],
     improvedSkills: [
       {
-        moKey: 'IDS_SKILL_DEFENCE_CRIT_FIRE_FLOODING',
-        shipClasses: ['Battleship'],
-        bonusSummary: '基本存活性修复加速强化',
+        moKey: 'IDS_SKILL_GM_SHELL_RELOAD',
+        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
+        bonusSummary: '主炮弹种切换时间 -40% → -60%',
+      },
+      {
+        moKey: 'IDS_SKILL_TORPEDO_SPEED',
+        shipClasses: ['Cruiser', 'Destroyer'],
+        bonusSummary: '鱼雷航速 +5% → +7%',
+      },
+      {
+        moKey: 'IDS_SKILL_PLANES_TORPEDO_SPEED',
+        shipClasses: ['AirCarrier'],
+        bonusSummary: '航空鱼雷航速 +5% → +7%',
       },
     ],
   },
+
+  // ================= Pan-Asia =================
   {
     id: 'sa_zhenbing',
     moCode: 'PZW426',
+    moNameKeys: ['IDS_SA_ZHENBING'],
     nation: 'pan_asia',
     rank: 'legendary',
     displayName: '★ 萨镇冰',
-    matchPatterns: ['萨镇冰'],
+    matchPatterns: ['萨镇冰', 'Sa Zhenbing'],
     improvedSkills: [
+      {
+        moKey: 'IDS_SKILL_CONSUMABLES_CRASHCREW_REGENCREW_RELOAD',
+        shipClasses: ['Battleship'],
+        bonusSummary: '伤害控制小组与维修小组冷却时间 -3% → -4%',
+      },
       {
         moKey: 'IDS_SKILL_DETECTION_TORPEDO_RANGE',
         shipClasses: ['Battleship'],
-        bonusSummary: '警觉性强化提升',
+        bonusSummary: '鱼雷捕获范围 +25% → +35%（防雷鼓包减伤维持 +7%）',
       },
       {
         moKey: 'IDS_SKILL_CONSUMABLES_DURATION',
         shipClasses: ['Cruiser', 'Destroyer'],
-        bonusSummary: '消耗品强化持续时间提升',
+        bonusSummary: '水听/雷达/烟雾/加速作用时间 +10% → +12.5%；总使用时间 +2.5% → +3%',
       },
       {
-        moKey: 'IDS_SKILL_SUBMARINE_CONSUMABLES_DURATION',
-        shipClasses: ['Submarine'],
-        bonusSummary: '潜艇消耗品强化持续时间提升',
-      },
-      {
-        moKey: 'IDS_SKILL_PLANES_DEFENSE_DAMAGE_BUBBLES',
+        moKey: 'IDS_SKILL_PLANES_FORSAGE_DURATION',
         shipClasses: ['AirCarrier'],
-        bonusSummary: '增强型飞机装甲强化提升',
+        bonusSummary: '中队引擎增压持续时间 +5% → +7.5%',
       },
     ],
   },
   {
     id: 'rong',
+    moNameKeys: ['IDS_DA_RONG', 'IDS_QUAN_RONG'],
     nation: 'pan_asia',
     rank: 'seasoned',
     displayName: '☆ Dà / Quán Róng',
-    matchPatterns: ['Róng', 'Rong'],
+    matchPatterns: ['Dà Róng', 'Quán Róng', 'Da Rong', 'Quan Rong', 'Róng', 'Rong', '大荣', '全荣'],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_HE_FIRE_PROBABILITY',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '破坏专家起火率强化至 +1.5%',
+        bonusSummary: '主炮与副炮高爆弹起火率 +1% → +1.5%',
+      },
+      {
+        moKey: 'IDS_SKILL_HE_FIRE_PROBABILITY_CV',
+        shipClasses: ['AirCarrier'],
+        bonusSummary: '高爆炸弹起火率 +5% → +6%；高爆火箭弹起火率 +1% → +2%',
       },
       {
         moKey: 'IDS_SKILL_DEFENSE_HP',
         shipClasses: ['Cruiser', 'Destroyer'],
-        bonusSummary: '生存专家强化提升',
+        bonusSummary: '每级血量 CA +450 → +500；DD +350 → +400',
       },
       {
         moKey: 'IDS_SKILL_PLANES_HP',
         shipClasses: ['AirCarrier'],
-        bonusSummary: '每级额外飞机生命值强化提升',
+        bonusSummary: '每级飞机血量 +25 → +30',
       },
     ],
   },
   {
+    id: 'pan_asia_rabbit',
+    moNameKeys: ['IDS_CNBANNY', 'IDS_CNRABBIT'],
+    nation: 'pan_asia',
+    rank: 'seasoned',
+    displayName: '☆ Captain Bunny / Commander Rabbit',
+    matchPatterns: ['Captain Bunny', 'Commander Rabbit'],
+    improvedSkills: [
+      {
+        moKey: 'IDS_SKILL_DEFENSE_HP',
+        shipClasses: ['Cruiser', 'Destroyer'],
+        bonusSummary: '每级血量 CA +450 → +500；DD +350 → +400',
+      },
+      {
+        moKey: 'IDS_SKILL_PLANES_HP',
+        shipClasses: ['AirCarrier'],
+        bonusSummary: '每级飞机血量 +25 → +30',
+      },
+      {
+        moKey: 'IDS_SKILL_GM_TURN',
+        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
+        bonusSummary: '主炮塔回转速度 BB +20% → +25%；CA/DD +15% → +20%',
+      },
+    ],
+  },
+
+  // ================= Europe =================
+  {
     id: 'swirski',
     moCode: 'PWW010',
+    moNameKeys: ['IDS_SWIRSKI'],
     nation: 'europe',
     rank: 'legendary',
-    displayName: '★ Jerzy Świrski',
-    matchPatterns: ['Świrski', 'Swirski'],
+    displayName: '★ Jerzy Swirski',
+    matchPatterns: ['Jerzy Swirski', 'Jerzy Świrski', 'Swirski', 'Świrski', '耶日·希维尔斯基', '希维尔斯基'],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '肾上腺素飙升强化至每 1% 血量 -0.25%',
-      },
-      {
-        moKey: 'IDS_SKILL_ARMAMENT_RELOAD_SUBMARINE',
-        shipClasses: ['Submarine'],
-        bonusSummary: '潜艇肾上腺素飙升强化提升',
-      },
-      {
-        moKey: 'IDS_SKILL_TORPEDO_SPEED',
-        shipClasses: ['Cruiser', 'Destroyer'],
-        bonusSummary: '鱼雷加速强化提升',
+        bonusSummary: '每失去 1% 血量，武器装填与防空秒伤 -0.2% / +0.2% → -0.25% / +0.25%',
       },
     ],
   },
+
+  // ================= Pan-America =================
   {
     id: 'lisboa',
     moCode: 'PVW100',
+    moNameKeys: ['IDS_LISBOA'],
     nation: 'pan_america',
     rank: 'legendary',
     displayName: '★ Joaquim Marques Lisboa',
-    matchPatterns: ['Lisboa', '里斯本'],
+    matchPatterns: ['Joaquim Marques Lisboa', 'Marques Lisboa', 'Lisboa', '若阿金·马奎斯·里斯本', '里斯本'],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_TRIGGER_SPEED_BB',
         shipClasses: ['Battleship'],
-        bonusSummary: '隐蔽加速航速强化至 +12.5%',
+        bonusSummary: '未被发现时战舰最高航速 +10% → +12.5%',
       },
       {
-        moKey: 'IDS_SKILL_DETECTION_TORPEDO_RANGE',
-        shipClasses: ['Battleship'],
-        bonusSummary: '警觉性鱼雷捕获强化提升',
+        moKey: 'IDS_SKILL_DEFENSE_HP',
+        shipClasses: ['Cruiser', 'Destroyer'],
+        bonusSummary: '每级血量 CA +450 → +500；DD +350 → +400',
       },
       {
-        moKey: 'IDS_SKILL_CONSUMABLES_RELOAD',
-        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '消耗品专员强化提升',
-      },
-      {
-        moKey: 'IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD',
-        shipClasses: ['Submarine'],
-        bonusSummary: '潜艇消耗品专员冷却强化提升',
+        moKey: 'IDS_SKILL_PLANES_HP',
+        shipClasses: ['AirCarrier'],
+        bonusSummary: '每级飞机血量 +25 → +30',
       },
     ],
   },
+
+  // ================= Netherlands =================
   {
     id: 'helfrich',
     moCode: 'PHW100',
+    moNameKeys: ['IDS_HELFRICH'],
     nation: 'netherlands',
     rank: 'legendary',
     displayName: '★ Conrad Helfrich',
-    matchPatterns: ['Helfrich', '赫尔弗里希'],
+    matchPatterns: ['Conrad Helfrich', 'Helfrich', '康拉德·赫尔弗里希', '康拉德·赫尔弗里奇', '赫尔弗里希', '赫尔弗里奇'],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_HE_FIRE_PROBABILITY',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '破坏专家强化提升',
+        bonusSummary: '主炮与副炮高爆弹起火率 +1% → +1.5%',
       },
       {
-        moKey: 'IDS_SKILL_AA_PRIORITYSECTOR_DAMAGE_CONSTANT',
-        shipClasses: ['Battleship', 'Cruiser'],
-        bonusSummary: '集火训练防空与空袭强化',
+        moKey: 'IDS_SKILL_HE_FIRE_PROBABILITY_CV',
+        shipClasses: ['AirCarrier'],
+        bonusSummary: '高爆炸弹起火率 +5% → +6%；高爆火箭弹起火率 +1% → +2%',
       },
     ],
   },
   {
     id: 'de_ruyter',
+    moNameKeys: ['IDS_DE_RUYTER', 'IDS_DE_JONG'],
     nation: 'netherlands',
     rank: 'seasoned',
-    displayName: '☆ Michiel de Ruyter',
-    matchPatterns: ['de Ruyter', '德·鲁伊特'],
+    displayName: '☆ Michiel de Ruyter · Klaas Janssen',
+    matchPatterns: [
+      'Michiel de Ruyter',
+      'de Ruyter',
+      'Klaas Janssen',
+      'Janssen',
+      '米希尔·德·鲁伊特',
+      '德·鲁伊特',
+      '克拉斯·延森',
+      '延森',
+    ],
     improvedSkills: [
       {
         moKey: 'IDS_SKILL_HE_FIRE_PROBABILITY',
         shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '破坏专家强化提升',
+        bonusSummary: '主炮与副炮高爆弹起火率 +1% → +1.5%',
       },
       {
         moKey: 'IDS_SKILL_AA_PRIORITYSECTOR_DAMAGE_CONSTANT',
         shipClasses: ['Battleship', 'Cruiser'],
-        bonusSummary: '集火训练强化提升',
+        bonusSummary: '防空优先区域强化 +25% → +35%',
       },
     ],
   },
+
+  // ================= Commonwealth =================
   {
     id: 'collins',
     moCode: 'PUW100',
+    moNameKeys: ['IDS_COLLINS'],
     nation: 'commonwealth',
     rank: 'legendary',
     displayName: '★ John Augustine Collins',
-    matchPatterns: ['Collins', '柯林斯'],
+    matchPatterns: ['John Augustine Collins', 'John Collins', 'Collins', '约翰·奥古斯丁·柯林斯', '柯林斯'],
     improvedSkills: [
       {
-        moKey: 'IDS_SKILL_CONSUMABLES_DURATION',
-        shipClasses: ['Cruiser', 'Destroyer'],
-        bonusSummary: '消耗品强化持续时间提升',
+        moKey: 'IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE',
+        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
+        bonusSummary: '每失去 1% 血量，武器装填与防空秒伤 -0.2% / +0.2% → -0.25% / +0.25%',
       },
       {
-        moKey: 'IDS_SKILL_SUBMARINE_CONSUMABLES_DURATION',
-        shipClasses: ['Submarine'],
-        bonusSummary: '潜艇消耗品强化持续时间提升',
-      },
-      {
-        moKey: 'IDS_SKILL_DEFENSE_HP',
-        shipClasses: ['Cruiser', 'Destroyer'],
-        bonusSummary: '生存专家每级生命值强化提升',
-      },
-      {
-        moKey: 'IDS_SKILL_PLANES_HP',
+        moKey: 'IDS_SKILL_PLANES_DEFENSE_DAMAGE_CONSTANT',
         shipClasses: ['AirCarrier'],
-        bonusSummary: '每级额外飞机生命值强化提升',
+        bonusSummary: '飞机持续防空伤害减免 -10% → -12.5%',
       },
     ],
   },
+
+  // ================= Spain =================
   {
     id: 'cervera',
     moCode: 'PSW100',
+    moNameKeys: ['IDS_TOPETE'],
     nation: 'spain',
     rank: 'legendary',
     displayName: '★ Pascual Cervera y Topete',
-    matchPatterns: ['Pascual', 'Cervera', '塞韦拉'],
+    matchPatterns: [
+      'Pascual Cervera y Topete',
+      'Pascual Cervera',
+      'Cervera',
+      'Topete',
+      'Pascual',
+      '帕斯夸尔·塞韦拉',
+      '塞韦拉',
+    ],
     improvedSkills: [
       {
-        moKey: 'IDS_SKILL_GM_TURN',
-        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '齿轮润滑主炮回转强化提升',
+        moKey: 'IDS_SKILL_AP_DAMAGE_BB',
+        shipClasses: ['Battleship'],
+        bonusSummary: '主炮穿甲弹伤害 +7.5% → +10%',
       },
       {
-        moKey: 'IDS_SKILL_CONSUMABLES_RELOAD',
-        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
-        bonusSummary: '消耗品专员强化提升',
+        moKey: 'IDS_SKILL_AP_DAMAGE_CA',
+        shipClasses: ['Cruiser'],
+        bonusSummary: '190mm 及以上主炮穿甲弹伤害 +5% → +7.5%',
       },
       {
-        moKey: 'IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD',
-        shipClasses: ['Submarine'],
-        bonusSummary: '潜艇消耗品专员冷却强化提升',
+        moKey: 'IDS_SKILL_HE_FIRE_PROBABILITY',
+        shipClasses: ['Battleship', 'Cruiser', 'Destroyer'],
+        bonusSummary: '主炮与副炮高爆弹起火率 +1% → +1.5%',
+      },
+      {
+        moKey: 'IDS_SKILL_TORPEDO_SPEED',
+        shipClasses: ['Cruiser', 'Destroyer'],
+        bonusSummary: '鱼雷航速 +5% → +7%',
+      },
+      {
+        moKey: 'IDS_SKILL_PLANES_TORPEDO_SPEED',
+        shipClasses: ['AirCarrier'],
+        bonusSummary: '航空鱼雷航速 +5% → +7%',
       },
     ],
   },
@@ -990,7 +1207,7 @@ async function main() {
     throw new Error(`Expected 116 total skill nodes (24*4 + 20 SS), got ${totalNodes}`);
   }
 
-  // Verify 100% of special captains' improvedSkills hit skillsById
+  // Verify 100% of special captains' improvedSkills hit skillsById & extract zh_sg names from global.mo
   const specialsOut = [];
   let totalTalents = 0;
   for (const spec of SPECIAL_PROFILES_SPEC) {
@@ -1004,9 +1221,26 @@ async function main() {
         }
       }
     }
+    const moNames = [];
+    for (const nameKey of spec.moNameKeys ?? []) {
+      const val = cleanText(mo.get(nameKey) ?? '');
+      if (!val) {
+        throw new Error(`Missing commander name key ${nameKey} in global.mo for ${spec.id}`);
+      }
+      moNames.push(val);
+    }
+    const mergedPatterns = [...new Set([...moNames, ...spec.matchPatterns])];
+    const displayName =
+      spec.rank === 'legendary' && moNames[0] ? `★ ${moNames[0]}` : spec.displayName;
     const talents = spec.moCode ? extractTalents(mo, spec.moCode) : [];
     totalTalents += talents.length;
-    specialsOut.push({ ...spec, talents });
+    const { moNameKeys: _omit, ...rest } = spec;
+    specialsOut.push({
+      ...rest,
+      displayName,
+      matchPatterns: mergedPatterns,
+      talents,
+    });
   }
   if (totalTalents < 30) {
     throw new Error(`Expected >= 30 official legendary talents, got ${totalTalents}`);

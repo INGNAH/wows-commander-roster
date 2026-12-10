@@ -9,6 +9,7 @@ import {
   decodeBuildCode,
   diffSkillBuilds,
   encodeBuildCode,
+  getCaptainSpecialProfile,
   getImprovedBonusForSkill,
   validateSkillSelection,
 } from '../src/engine/skillSimulator';
@@ -114,8 +115,82 @@ describe('skill simulator', () => {
           );
           expect(bonus).not.toBeNull();
           expect(bonus?.bonusSummary).toBe(imp.bonusSummary);
+          expect(bonus?.bonusSummary).toContain('→');
         }
       }
     }
+  });
+
+  it('matches legendary and seasoned commanders solely by nation + zh_sg client name without specialProfileId and avoids collab false positives', () => {
+    const mkCap = (
+      name: string,
+      nation: Captain['nations'][number],
+      rank: Captain['rank'],
+    ): Captain => ({
+      id: `cap_${nation}_${name}`,
+      name,
+      nations: [nation],
+      level: 21,
+      rank,
+      boundSilverShipId: null,
+      builds: {
+        Battleship: { label: '', skillIds: [] },
+        Cruiser: { label: '', skillIds: [] },
+        Destroyer: { label: '', skillIds: [] },
+        AirCarrier: { label: '', skillIds: [] },
+        Submarine: { label: '', skillIds: [] },
+      },
+      priorityWeight: 700,
+      note: '',
+    });
+
+    const cases: Array<{
+      name: string;
+      nation: Captain['nations'][number];
+      rank: Captain['rank'];
+      expectedId: string;
+      checkClass: ShipClass;
+      checkMoKey: string;
+    }> = [
+      { name: '★ William F. Halsey Jr.', nation: 'usa', rank: 'legendary', expectedId: 'halsey', checkClass: 'Destroyer', checkMoKey: 'IDS_SKILL_GM_SHELL_RELOAD' },
+      { name: '☆ Ernest E. Evans', nation: 'usa', rank: 'seasoned', expectedId: 'john_doe', checkClass: 'Battleship', checkMoKey: 'IDS_SKILL_GM_TURN' },
+      { name: '☆ David Farragut', nation: 'usa', rank: 'seasoned', expectedId: 'john_doe', checkClass: 'Cruiser', checkMoKey: 'IDS_SKILL_GM_SHELL_RELOAD' },
+      { name: '★ Yamamoto Isoroku', nation: 'japan', rank: 'legendary', expectedId: 'yamamoto', checkClass: 'Submarine', checkMoKey: 'IDS_SKILL_DEFENSE_CRIT_PROBABILITY' },
+      { name: '☆ Raizō Suzuki', nation: 'japan', rank: 'seasoned', expectedId: 'suzuki', checkClass: 'Battleship', checkMoKey: 'IDS_SKILL_CONSUMABLES_CRASHCREW_REGENCREW_RELOAD' },
+      { name: '☆ Kōsaku Aruga', nation: 'japan', rank: 'seasoned', expectedId: 'suzuki', checkClass: 'AirCarrier', checkMoKey: 'IDS_SKILL_PLANES_HP' },
+      { name: '★ Nikolay Kuznetsov', nation: 'ussr', rank: 'legendary', expectedId: 'kuznetsov', checkClass: 'Battleship', checkMoKey: 'IDS_SKILL_CONSUMABLES_RELOAD' },
+      { name: '☆ Vasiliy Znamensky', nation: 'ussr', rank: 'seasoned', expectedId: 'znamensky', checkClass: 'Battleship', checkMoKey: 'IDS_SKILL_CONSUMABLES_CRASHCREW_REGENCREW_RELOAD' },
+      { name: '★ Günther Lütjens', nation: 'germany', rank: 'legendary', expectedId: 'lutjens', checkClass: 'AirCarrier', checkMoKey: 'IDS_SKILL_PLANES_FORSAGE_DURATION' },
+      { name: '☆ Franz von Jütland', nation: 'germany', rank: 'seasoned', expectedId: 'hipper', checkClass: 'Battleship', checkMoKey: 'IDS_SKILL_DETECTION_TORPEDO_RANGE' },
+      { name: '☆ Reinhard von Jütland', nation: 'germany', rank: 'seasoned', expectedId: 'hipper', checkClass: 'Cruiser', checkMoKey: 'IDS_SKILL_CONSUMABLES_RELOAD' },
+      { name: '☆ Franz von Hipper', nation: 'germany', rank: 'seasoned', expectedId: 'hipper', checkClass: 'Destroyer', checkMoKey: 'IDS_SKILL_CONSUMABLES_RELOAD' },
+      { name: '★ Andrew Cunningham', nation: 'uk', rank: 'legendary', expectedId: 'cunningham', checkClass: 'AirCarrier', checkMoKey: 'IDS_SKILL_PLANES_DEFENSE_DAMAGE_CONSTANT' },
+      { name: '☆ David Beatty', nation: 'uk', rank: 'seasoned', expectedId: 'dunkirk', checkClass: 'Cruiser', checkMoKey: 'IDS_SKILL_CONSUMABLES_DURATION' },
+      { name: '☆ John Leach', nation: 'uk', rank: 'seasoned', expectedId: 'dunkirk', checkClass: 'Battleship', checkMoKey: 'IDS_SKILL_GM_TURN' },
+      { name: '★ Philippe Auboyneau', nation: 'france', rank: 'legendary', expectedId: 'auboyneau', checkClass: 'AirCarrier', checkMoKey: 'IDS_SKILL_PLANES_HP' },
+      { name: '☆ Jean-Jacques Honoré', nation: 'france', rank: 'seasoned', expectedId: 'honore', checkClass: 'Cruiser', checkMoKey: 'IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE' },
+      { name: '☆ Carlo Bergamini', nation: 'italy', rank: 'seasoned', expectedId: 'bergamini', checkClass: 'Battleship', checkMoKey: 'IDS_SKILL_GM_SHELL_RELOAD' },
+      { name: '★ 萨镇冰', nation: 'pan_asia', rank: 'legendary', expectedId: 'sa_zhenbing', checkClass: 'AirCarrier', checkMoKey: 'IDS_SKILL_PLANES_FORSAGE_DURATION' },
+      { name: '☆ Dà Róng', nation: 'pan_asia', rank: 'seasoned', expectedId: 'rong', checkClass: 'AirCarrier', checkMoKey: 'IDS_SKILL_HE_FIRE_PROBABILITY_CV' },
+      { name: '★ Jerzy Swirski', nation: 'europe', rank: 'legendary', expectedId: 'swirski', checkClass: 'Destroyer', checkMoKey: 'IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE' },
+      { name: '★ Joaquim Marques Lisboa', nation: 'pan_america', rank: 'legendary', expectedId: 'lisboa', checkClass: 'Battleship', checkMoKey: 'IDS_SKILL_TRIGGER_SPEED_BB' },
+      { name: '★ Conrad Helfrich', nation: 'netherlands', rank: 'legendary', expectedId: 'helfrich', checkClass: 'AirCarrier', checkMoKey: 'IDS_SKILL_HE_FIRE_PROBABILITY_CV' },
+      { name: '☆ Klaas Janssen', nation: 'netherlands', rank: 'seasoned', expectedId: 'de_ruyter', checkClass: 'Cruiser', checkMoKey: 'IDS_SKILL_AA_PRIORITYSECTOR_DAMAGE_CONSTANT' },
+      { name: '★ John Augustine Collins', nation: 'commonwealth', rank: 'legendary', expectedId: 'collins', checkClass: 'Cruiser', checkMoKey: 'IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE' },
+      { name: '★ Pascual Cervera y Topete', nation: 'spain', rank: 'legendary', expectedId: 'cervera', checkClass: 'Battleship', checkMoKey: 'IDS_SKILL_AP_DAMAGE_BB' },
+    ];
+
+    for (const tc of cases) {
+      const cap = mkCap(tc.name, tc.nation, tc.rank);
+      const prof = getCaptainSpecialProfile(cap, specialsData);
+      expect(prof?.id).toBe(tc.expectedId);
+      expect(
+        getImprovedBonusForSkill(cap, tc.checkClass, tc.checkMoKey, specialsData),
+      ).not.toBeNull();
+    }
+
+    // Collab captains sharing ship names must NOT falsely match historical seasoned commanders
+    expect(getCaptainSpecialProfile(mkCap('✦ 希佩尔上将', 'germany', 'collab'), specialsData)).toBeNull();
+    expect(getCaptainSpecialProfile(mkCap('✦ 敦刻尔克', 'france', 'collab'), specialsData)).toBeNull();
   });
 });
