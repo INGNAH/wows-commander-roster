@@ -114,19 +114,18 @@ describe('WG API auth & fetch helpers', () => {
 
     const mockFetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
-      if (url.includes('/wows/ships/stats/')) {
-        expect(url).toContain('in_garage=1');
-        expect(url).toContain('fields=ship_id');
-        expect(url).not.toContain('in_garage%2C');
-        expect(url).not.toContain('%2Cin_garage');
+      if (url.includes('/wows/account/info/')) {
+        expect(url).toContain('extra=private.port');
+        expect(url).toContain('fields=private.port');
         return new Response(
           JSON.stringify({
             status: 'ok',
             data: {
-              '200012345': [
-                { ship_id: montana!.wgShipId, in_garage: true },
-                { ship_id: unknownBrandNewId, in_garage: true },
-              ],
+              '200012345': {
+                private: {
+                  port: [montana!.wgShipId, unknownBrandNewId],
+                },
+              },
             },
           }),
           { status: 200 },

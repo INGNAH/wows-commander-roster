@@ -59,6 +59,12 @@ interface WgApiEnvelope<T> {
   };
 }
 
+interface WgAccountInfoRow {
+  private?: {
+    port?: number[] | null;
+  } | null;
+}
+
 interface WgShipStatsRow {
   ship_id: number;
   in_garage?: boolean | null;
@@ -210,7 +216,41 @@ export async function fetchWgInGarageShipIds(
   if (!accountId) throw new Error('缺少 account_id，请先完成 WG 授权登录或手动填写');
   if (!accessToken) throw new Error('缺少 access_token，请先完成 WG 授权登录或手动粘贴');
 
-  const query = new URLSearchParams({
+  // Prefer /wows/account/info/ private.port: returns ALL in-garage ships including 0-battle ships.
+  const accountQuery = new URLSearchParams({
+    application_id: appId,
+    account_id: accountId,
+    access_token: accessToken,
+    extra: 'private.port',
+    fields: 'private.port',
+  });
+
+  const accountUrl = `${WG_WOWS_ASIA_BASE}/wows/account/info/?${accountQuery.toString()}`;
+  const accountRes = await fetchImpl(accountUrl);
+  if (!accountRes.ok) {
+    throw new Error(`拉取 WG 港口接口失败（HTTP ${accountRes.status}）`);
+  }
+
+  const accountPayload = (await accountRes.json()) as WgApiEnvelope<
+    Record<string, WgAccountInfoRow | null>
+  >;
+  if (accountPayload.status !== 'ok') {
+    throw new Error(formatWgErrorMessage(accountPayload.error?.message ?? 'UNKNOWN_ERROR'));
+  }
+
+  const portIds = accountPayload.data?.[accountId]?.private?.port;
+  if (Array.isArray(portIds)) {
+    const ids = new Set<number>();
+    for (const id of portIds) {
+      if (typeof id === 'number' && Number.isFinite(id)) {
+        ids.add(id);
+      }
+    }
+    return [...ids];
+  }
+
+  // Fallback to /wows/ships/stats/?in_garage=1 if private.port is unavailable
+  const statsQuery = new URLSearchParams({
     application_id: appId,
     account_id: accountId,
     access_token: accessToken,
@@ -218,18 +258,20 @@ export async function fetchWgInGarageShipIds(
     fields: 'ship_id',
   });
 
-  const url = `${WG_WOWS_ASIA_BASE}/wows/ships/stats/?${query.toString()}`;
-  const res = await fetchImpl(url);
-  if (!res.ok) {
-    throw new Error(`拉取 WG 港口接口失败（HTTP ${res.status}）`);
+  const statsUrl = `${WG_WOWS_ASIA_BASE}/wows/ships/stats/?${statsQuery.toString()}`;
+  const statsRes = await fetchImpl(statsUrl);
+  if (!statsRes.ok) {
+    throw new Error(`拉取 WG 港口接口失败（HTTP ${statsRes.status}）`);
   }
 
-  const payload = (await res.json()) as WgApiEnvelope<Record<string, WgShipStatsRow[] | null>>;
-  if (payload.status !== 'ok') {
-    throw new Error(formatWgErrorMessage(payload.error?.message ?? 'UNKNOWN_ERROR'));
+  const statsPayload = (await statsRes.json()) as WgApiEnvelope<
+    Record<string, WgShipStatsRow[] | null>
+  >;
+  if (statsPayload.status !== 'ok') {
+    throw new Error(formatWgErrorMessage(statsPayload.error?.message ?? 'UNKNOWN_ERROR'));
   }
 
-  const rows = payload.data?.[accountId];
+  const rows = statsPayload.data?.[accountId];
   if (!Array.isArray(rows)) {
     throw new Error('未读取到在港战舰列表（请确认账号属于亚服且 access_token 与 account_id 匹配）');
   }
