@@ -1,6 +1,6 @@
 import type { ExcludedShipRecord, PortSeedData } from '../types/domain';
 
-export const ROSTER_STORAGE_KEY = 'portalis_commander_roster_v2';
+export const ROSTER_STORAGE_KEY = 'portalis_commander_roster_v3';
 export interface RosterBackup {
   schemaVersion: number;
   exportedAt: string;

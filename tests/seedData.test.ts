@@ -11,34 +11,10 @@ const skills = skillsRaw as unknown as SkillDataset;
 const specials = specialsRaw as unknown as SpecialCaptainsDataset;
 
 describe('Wave 1 Data Foundation Integrity', () => {
-  it('starts with an empty ship list ready for WG port sync and no dangling captain bindings', () => {
-    const ships = Object.values(seed.ships);
-    expect(ships).toHaveLength(0);
-    for (const cap of Object.values(seed.captains)) {
-      expect(cap.boundSilverShipId).toBeNull();
-      expect(cap.rawBoundShipText).toBeUndefined();
-    }
-  });
-
-  it('merges dual-nation ✦ 嫦娥 into a single synchronized entity and separates duplicate names', () => {
-    const caps = Object.values(seed.captains);
-    expect(caps).toHaveLength(120);
-
-    const change = caps.filter((c) => c.name === '✦ 嫦娥');
-    expect(change).toHaveLength(1);
-    expect(change[0].nations).toEqual(expect.arrayContaining(['pan_asia', 'japan']));
-
-    const liubeis = caps.filter((c) => c.name === '✦ 刘备');
-    expect(liubeis).toHaveLength(2);
-    expect(new Set(liubeis.map((c) => c.id)).size).toBe(2);
-
-    const masters = caps.filter((c) => c.name === '✦ Master of the Seven Seas');
-    expect(masters).toHaveLength(2);
-    expect(new Set(masters.map((c) => c.id)).size).toBe(2);
-
-    const cervera = caps.find((c) => c.name === '★ Pascual Cervera y Topete');
-    expect(cervera).toBeDefined();
-    expect(cervera?.excelName).toBe('★ Pascual ');
+  it('starts with an empty ship and captain roster ready for fresh sync and entry', () => {
+    expect(Object.values(seed.ships)).toHaveLength(0);
+    expect(Object.values(seed.captains)).toHaveLength(0);
+    expect(seed.presets.length).toBeGreaterThan(0);
   });
 
   it('contains official zh_sg skill tree nodes and 13-nation legendary talents', () => {
