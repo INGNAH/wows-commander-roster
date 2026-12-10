@@ -41,6 +41,8 @@ export function SkillTreeGrid({
   const validation = validateSkillSelection(type, ids, skills, limit);
   const overflow = validation.totalPoints > limit;
   const rows: Array<1 | 2 | 3 | 4> = [1, 2, 3, 4];
+  const maxCols = nodes.reduce((max, n) => Math.max(max, n.col), 5);
+  const cols = Array.from({ length: maxCols }, (_, idx) => idx + 1);
 
   const getBonus = (moKey: string) =>
     captain ? getImprovedBonusForSkill(captain, type, moKey, specials) : undefined;
@@ -68,9 +70,9 @@ export function SkillTreeGrid({
         </div>
       )}
 
-      {/* Flat 4x6 Skill Matrix */}
+      {/* Flat 4x6 / 4x5 (Submarine) Skill Matrix */}
       <div className="thin-scroll overflow-x-auto p-0.5">
-        <div className="min-w-[600px] space-y-2">
+        <div className={`${maxCols <= 5 ? 'min-w-[500px]' : 'min-w-[600px]'} space-y-2`}>
           {rows.map((rowNum) => {
             const rowNodes = nodes.filter((n) => n.row === rowNum);
             const selectedInRow = rowNodes.filter((n) => ids.includes(n.id)).length;
@@ -78,7 +80,8 @@ export function SkillTreeGrid({
             return (
               <div
                 key={rowNum}
-                className="grid grid-cols-[40px_repeat(6,minmax(0,1fr))] items-stretch gap-2"
+                style={{ gridTemplateColumns: `40px repeat(${maxCols}, minmax(0, 1fr))` }}
+                className="grid items-stretch gap-2"
               >
                 <div className="flex flex-col justify-center pr-1">
                   <span className="tabular-nums text-[11px] font-medium text-[var(--faint)]">
@@ -91,7 +94,7 @@ export function SkillTreeGrid({
                   )}
                 </div>
 
-                {[1, 2, 3, 4, 5, 6].map((colNum) => {
+                {cols.map((colNum) => {
                   const node = rowNodes.find((n) => n.col === colNum);
                   if (!node) {
                     return <div key={`${rowNum}-${colNum}`} aria-hidden="true" />;
@@ -197,12 +200,14 @@ export function SkillTreeGrid({
             )}
           </div>
 
-          {detailNode.moDesc && (
-            <p className="mt-1.5 text-[12px] leading-[1.6] text-[var(--sub)]">
-              {detailNode.moDesc}
-            </p>
-          )}
-          <p className="mt-1 text-[12px] leading-[1.6] text-[var(--ink)]">
+          {detailNode.moDesc &&
+            detailNode.moDesc.replace(/\s+/g, '') !==
+              detailNode.effectSummary.replace(/\s+/g, '') && (
+              <p className="mt-1.5 whitespace-pre-line text-[12px] leading-[1.6] text-[var(--sub)]">
+                {detailNode.moDesc}
+              </p>
+            )}
+          <p className="mt-1 whitespace-pre-line text-[12px] leading-[1.6] text-[var(--ink)]">
             {detailNode.effectSummary}
           </p>
           {detailImproved && (

@@ -1,150 +1,944 @@
 {
-  "schemaVersion": "1.0.0-zh_sg",
-  "notes": "官方新加坡中文技能名与13系传奇天赋由 scripts/extract_mo_skills.py 直接从 global.mo 提取；网格行列坐标与数值摘要维护于本文件，可随时随版本更新。",
+  "schemaVersion": "2.0.0-wg-official-zh_sg",
+  "notes": "5 舰种 116 格技能坐标与官方数值效果由 scripts/extract_skills_from_wg.mjs 直接从 WG 亚服 encyclopedia/crewskills 接口与客户端 zh_sg global.mo 同步校准（BB/CA/DD/CV 各 4×6，SS 4×5）。",
   "grid": {
     "Battleship": [
-      { "row": 1, "col": 1, "moKey": "IDS_SKILL_HE_FIRE_PROBABILITY", "shortZh": "破坏专家", "effectSummary": "高爆弹起火率 +1%，反潜武器伤害提升", "category": "offense" },
-      { "row": 1, "col": 2, "moKey": "IDS_SKILL_GM_SHELL_RELOAD", "shortZh": "切弹", "effectSummary": "全部主炮装填完毕时切换弹种时间 -40%", "category": "offense" },
-      { "row": 1, "col": 3, "moKey": "IDS_SKILL_DEFENSE_CRIT_PROBABILITY", "shortZh": "预防维护", "effectSummary": "主炮塔、副炮、舵机、引擎瘫痪风险 -30%", "category": "defense" },
-      { "row": 1, "col": 4, "moKey": "IDS_SKILL_CONSUMABLES_CRASHCREW_REGENCREW_RELOAD", "shortZh": "紧急专员", "effectSummary": "伤害控制小组与维修小组冷却时间 -3%", "category": "defense" },
-      { "row": 1, "col": 5, "moKey": "IDS_SKILL_DETECTION_ALERT", "shortZh": "敌袭预警", "effectSummary": "4.5公里外敌舰向你齐射时给出告警", "category": "utility" },
-      { "row": 1, "col": 6, "moKey": "IDS_SKILL_CONSUMABLES_RELOAD", "shortZh": "消耗品专员", "effectSummary": "损管与大保健以外消耗品冷却时间 -7.5%", "category": "utility" },
-
-      { "row": 2, "col": 1, "moKey": "IDS_SKILL_GM_TURN", "shortZh": "转炮", "effectSummary": "主炮塔回转速度 +20%", "category": "offense" },
-      { "row": 2, "col": 2, "moKey": "IDS_SKILL_HE_PENETRATION", "shortZh": "IFHE", "effectSummary": "高爆弹穿深 +25%，基础起火率减半", "category": "offense" },
-      { "row": 2, "col": 3, "moKey": "IDS_SKILL_TRIGGER_SPEED_BB", "shortZh": "隐蔽加速", "effectSummary": "保持未被侦察时战舰航速 +10%", "category": "mobility" },
-      { "row": 2, "col": 4, "moKey": "IDS_SKILL_DETECTION_TORPEDO_RANGE", "shortZh": "警觉性", "effectSummary": "鱼雷捕获距离 +25%，鱼雷防护 +7%", "category": "defense" },
-      { "row": 2, "col": 5, "moKey": "IDS_SKILL_DETECTION_AIMING", "shortZh": "优先目标", "effectSummary": "显示正在用主炮瞄准你的敌舰数量", "category": "utility" },
-      { "row": 2, "col": 6, "moKey": "IDS_SKILL_AA_DAMAGE_CONSTANT_BUBBLES", "shortZh": "防空反潜", "effectSummary": "防空秒伤与黑云伤害 +10%，防空激活加速消耗品冷却", "category": "utility" },
-
-      { "row": 3, "col": 1, "moKey": "IDS_SKILL_AP_DAMAGE_BB", "shortZh": "超重AP", "effectSummary": "主炮AP伤害 +7.5%，但起火与进水持续时间 +25%", "category": "offense" },
-      { "row": 3, "col": 2, "moKey": "IDS_SKILL_ATBA_RANGE", "shortZh": "副炮射程", "effectSummary": "副炮组射程 +20%", "category": "offense" },
-      { "row": 3, "col": 3, "moKey": "IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE", "shortZh": "肾上腺素", "effectSummary": "每损失 1% 血量，全部武器装填 -0.2%，防空秒伤 +0.2%", "category": "offense" },
-      { "row": 3, "col": 4, "moKey": "IDS_SKILL_DEFENCE_CRIT_FIRE_FLOODING", "shortZh": "基本存活性", "effectSummary": "起火、进水与配件修复时间 -15%", "category": "defense" },
-      { "row": 3, "col": 5, "moKey": "IDS_SKILL_DEFENCE_UW", "shortZh": "维修整备", "effectSummary": "每承受基础血量100%潜在伤害加速大保健冷却；累计200万潜伤+1大保健", "category": "defense" },
-      { "row": 3, "col": 6, "moKey": "IDS_SKILL_AA_PRIORITYSECTOR_DAMAGE_CONSTANT", "shortZh": "集火训练", "effectSummary": "防空优先区域即时伤害与秒伤加成提升，加速空袭冷却", "category": "utility" },
-
-      { "row": 4, "col": 1, "moKey": "IDS_SKILL_TRIGGER_BURN_GM_RELOAD", "shortZh": "怒火满腔", "effectSummary": "每有一处起火或进水，主炮装填加快（后续火源效果减半）", "category": "offense" },
-      { "row": 4, "col": 2, "moKey": "IDS_SKILL_ATBA_ACCURACY", "shortZh": "手动副炮", "effectSummary": "指定优先目标时副炮散布大幅收束并随持续射击叠加", "category": "offense" },
-      { "row": 4, "col": 3, "moKey": "IDS_SKILL_TRIGGER_GM_ATBA_RELOAD_BB", "shortZh": "近距离作战", "effectSummary": "敌舰进入副炮射程内可见时主炮装填 -10%，副炮装填 -10%", "category": "offense" },
-      { "row": 4, "col": 4, "moKey": "IDS_SKILL_CONSUMABLES_CRASHCREW_REGENCREW_UPGRADE", "shortZh": "大保健+1", "effectSummary": "维修小组与损管各 +1 使用次数且作用时间 +10%", "category": "defense" },
-      { "row": 4, "col": 5, "moKey": "IDS_SKILL_DETECTION_VISIBILITY_RANGE", "shortZh": "隐蔽专家", "effectSummary": "战舰被侦察范围 -10%", "category": "utility" },
-      { "row": 4, "col": 6, "moKey": "IDS_SKILL_DEFENCE_FIRE_PROBABILITY", "shortZh": "防火专家", "effectSummary": "起火概率 -10%，舰体最大同时着火点数由 4 降为 3", "category": "defense" }
+      {
+        "row": 1,
+        "col": 1,
+        "moKey": "IDS_SKILL_GM_SHELL_RELOAD",
+        "shortZh": "切弹",
+        "effectSummary": "主炮组弹种切换时间: -40%",
+        "category": "offense"
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "moKey": "IDS_SKILL_HE_FIRE_PROBABILITY",
+        "shortZh": "破坏专家",
+        "effectSummary": "攻击潜艇时，除深水炸弹外所有其他弹药的爆炸半径: +15%；副炮组高爆弹造成目标起火的几率: +1%；主炮组高爆弹造成目标起火的几率: +1%",
+        "category": "offense"
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "moKey": "IDS_SKILL_CONSUMABLES_RELOAD",
+        "shortZh": "消耗品专员",
+        "effectSummary": "战舰消耗品的准备及装填时间: -7.5%",
+        "category": "utility"
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "moKey": "IDS_SKILL_CONSUMABLES_CRASHCREW_REGENCREW_RELOAD",
+        "shortZh": "紧急专员",
+        "effectSummary": "伤害控制小组消耗品的重新装载时间: -3%；维修小组消耗品装填时间: -3%",
+        "category": "defense"
+      },
+      {
+        "row": 1,
+        "col": 5,
+        "moKey": "IDS_SKILL_DETECTION_ALERT",
+        "shortZh": "敌袭预警",
+        "effectSummary": "提供从4.5公里以外向您战舰开火齐射的警告。",
+        "category": "utility"
+      },
+      {
+        "row": 1,
+        "col": 6,
+        "moKey": "IDS_SKILL_DEFENSE_CRIT_PROBABILITY",
+        "shortZh": "预防维护",
+        "effectSummary": "副炮组存活性: +15%；配件失去作用机率: -30%；防空炮耐久度: +15%",
+        "category": "defense"
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "moKey": "IDS_SKILL_GM_TURN",
+        "shortZh": "转炮",
+        "effectSummary": "主炮塔瞄准速度: +20%",
+        "category": "offense"
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "moKey": "IDS_SKILL_HE_PENETRATION",
+        "shortZh": "IFHE",
+        "effectSummary": "高爆弹基础起火几率减半，不包含套用加成的部分；副炮组高爆弹穿甲能力: +25%；主炮组高爆弹穿甲能力: +25%",
+        "category": "offense"
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "moKey": "IDS_SKILL_TRIGGER_SPEED_BB",
+        "shortZh": "隐蔽加速",
+        "effectSummary": "未被发现时：战舰最高航速 +10%",
+        "category": "mobility"
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "moKey": "IDS_SKILL_DETECTION_TORPEDO_RANGE",
+        "shortZh": "警觉性",
+        "effectSummary": "防雷鼓包提供的伤害减免: +7%；鱼雷捕获范围: +25%",
+        "category": "defense"
+      },
+      {
+        "row": 2,
+        "col": 5,
+        "moKey": "IDS_SKILL_DETECTION_AIMING",
+        "shortZh": "优先目标",
+        "effectSummary": "被侦察指示器还会显示正在用主炮瞄准您战舰的敌人数量。",
+        "category": "utility"
+      },
+      {
+        "row": 2,
+        "col": 6,
+        "moKey": "IDS_SKILL_AA_DAMAGE_CONSTANT_BUBBLES",
+        "shortZh": "防空反潜",
+        "effectSummary": "深水炸弹伤害: +10%；防空炮持续伤害: +15%；防空炮弹爆炸伤害: +15%；空投深水炸弹伤害: +10%；防空炮运作时：战舰消耗品冷却时间 -40%",
+        "category": "utility"
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "moKey": "IDS_SKILL_AP_DAMAGE_BB",
+        "shortZh": "超重AP",
+        "effectSummary": "来自进水的伤害: -10%；来自火灾的伤害: -10%；灭火时间: +25%；进水恢复时间: +25%；主炮组穿甲弹伤害: +7.5%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "moKey": "IDS_SKILL_ATBA_RANGE",
+        "shortZh": "副炮射程",
+        "effectSummary": "副炮组射程: +20%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "moKey": "IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE",
+        "shortZh": "肾上腺素",
+        "effectSummary": "副炮组装填时间: -0.2%；鱼雷发射管装填时间: -0.2%；空袭武器装载时间: -0.2%；主炮组装填时间: -0.2%；防空炮持续伤害: +0.2%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "moKey": "IDS_SKILL_DEFENCE_CRIT_FIRE_FLOODING",
+        "shortZh": "基本存活性",
+        "effectSummary": "灭火时间: -15%；进水恢复时间: -15%；配件恢复时间: -15%",
+        "category": "defense"
+      },
+      {
+        "row": 3,
+        "col": 5,
+        "moKey": "IDS_SKILL_DEFENCE_UW",
+        "shortZh": "维修整备",
+        "effectSummary": "维修小组消耗品装填时间: -0.8%；累计承受 2,000,000 潜在伤害时维修小组使用次数 +1",
+        "category": "defense"
+      },
+      {
+        "row": 3,
+        "col": 6,
+        "moKey": "IDS_SKILL_AA_PRIORITYSECTOR_DAMAGE_CONSTANT",
+        "shortZh": "集火训练",
+        "effectSummary": "防空优先强化: +25%；空袭武器装填时间: -15%；激活防空优先时造成的伤害: +1.5%；飞机整备时间: -10%；防空火炮齐射产生爆炸数量: +1",
+        "category": "utility"
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "moKey": "IDS_SKILL_TRIGGER_BURN_GM_RELOAD",
+        "shortZh": "怒火满腔",
+        "effectSummary": "每处起火或进水：主炮组装填时间 -10%（后续火源/进水效果减半）",
+        "category": "offense"
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "moKey": "IDS_SKILL_ATBA_ACCURACY",
+        "shortZh": "手动副炮",
+        "effectSummary": "副炮组装填时间: -10%；副炮组炮弹的最大误差: -10%",
+        "category": "offense"
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "moKey": "IDS_SKILL_TRIGGER_GM_ATBA_RELOAD_BB",
+        "shortZh": "近距离作战",
+        "effectSummary": "副炮射程内存在可见敌舰时：主炮组装填时间 -10%；副炮组装填时间 -10%",
+        "category": "offense"
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "moKey": "IDS_SKILL_CONSUMABLES_CRASHCREW_REGENCREW_UPGRADE",
+        "shortZh": "大保健+1",
+        "effectSummary": "维修小组消耗品作用时间: +10%；维修小组消耗品总使用时间: +10%；伤害控制小组消耗品的作用时间: +10%；伤害控制小组消耗品的使用次数: +1；维修小组消耗品的使用次数: +1",
+        "category": "defense"
+      },
+      {
+        "row": 4,
+        "col": 5,
+        "moKey": "IDS_SKILL_DETECTION_VISIBILITY_RANGE",
+        "shortZh": "隐蔽专家",
+        "effectSummary": "被侦测距离: -10%",
+        "category": "utility"
+      },
+      {
+        "row": 4,
+        "col": 6,
+        "moKey": "IDS_SKILL_DEFENCE_FIRE_PROBABILITY",
+        "shortZh": "防火专家",
+        "effectSummary": "起火机率: -10%；最大起火数量: -1",
+        "category": "defense"
+      }
     ],
     "Cruiser": [
-      { "row": 1, "col": 1, "moKey": "IDS_SKILL_GM_SHELL_RELOAD", "shortZh": "切弹", "effectSummary": "全部主炮装填完毕时切换弹种时间 -40%", "category": "offense" },
-      { "row": 1, "col": 2, "moKey": "IDS_SKILL_HE_FIRE_PROBABILITY", "shortZh": "破坏专家", "effectSummary": "高爆弹起火概率 +1%", "category": "offense" },
-      { "row": 1, "col": 3, "moKey": "IDS_SKILL_CONSUMABLES_RELOAD", "shortZh": "消耗品专员", "effectSummary": "损管与大保健以外消耗品冷却时间 -7.5%", "category": "utility" },
-      { "row": 1, "col": 4, "moKey": "IDS_SKILL_CONSUMABLES_SPOTTER_UPGRADE", "shortZh": "空中之眼", "effectSummary": "侦察机 +1 次数，冷却 -50%，持续时间 -50%", "category": "utility" },
-      { "row": 1, "col": 5, "moKey": "IDS_SKILL_DETECTION_ALERT", "shortZh": "敌袭预警", "effectSummary": "4.5公里外敌舰齐射时给出告警", "category": "utility" },
-      { "row": 1, "col": 6, "moKey": "IDS_SKILL_MANEUVERABILITY", "shortZh": "背水一战", "effectSummary": "引擎或舵机瘫痪时仍保持部分机动能力", "category": "mobility" },
-
-      { "row": 2, "col": 1, "moKey": "IDS_SKILL_GM_TURN", "shortZh": "转炮", "effectSummary": "主炮塔回转速度 +15%", "category": "offense" },
-      { "row": 2, "col": 2, "moKey": "IDS_SKILL_HE_PENETRATION", "shortZh": "IFHE", "effectSummary": "高爆弹穿深 +25%，基础起火率减半", "category": "offense" },
-      { "row": 2, "col": 3, "moKey": "IDS_SKILL_CONSUMABLES_DURATION", "shortZh": "消耗品强化", "effectSummary": "水听、雷达、烟雾、加速等消耗品作用时间 +10%", "category": "utility" },
-      { "row": 2, "col": 4, "moKey": "IDS_SKILL_TORPEDO_SPEED", "shortZh": "鱼雷加速", "effectSummary": "鱼雷航速 +5%", "category": "offense" },
-      { "row": 2, "col": 5, "moKey": "IDS_SKILL_DETECTION_AIMING", "shortZh": "优先目标", "effectSummary": "显示正在用主炮瞄准你的敌舰数量", "category": "utility" },
-      { "row": 2, "col": 6, "moKey": "IDS_SKILL_AA_PRIORITYSECTOR_DAMAGE_CONSTANT", "shortZh": "集火训练", "effectSummary": "强化防空优先区域伤害与反潜空袭装填", "category": "utility" },
-
-      { "row": 3, "col": 1, "moKey": "IDS_SKILL_AP_DAMAGE_CA", "shortZh": "重型AP", "effectSummary": "口径 ≥190mm 主炮 AP 伤害 +10%", "category": "offense" },
-      { "row": 3, "col": 2, "moKey": "IDS_SKILL_HE_SAP_DAMAGE", "shortZh": "重型HE/SAP", "effectSummary": "HE 与 SAP 伤害 +10%，口径 ≥149mm 时基础隐蔽 +15%", "category": "offense" },
-      { "row": 3, "col": 3, "moKey": "IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE", "shortZh": "肾上腺素", "effectSummary": "每损失 1% 血量，全部武器装填 -0.2%，防空秒伤 +0.2%", "category": "offense" },
-      { "row": 3, "col": 4, "moKey": "IDS_SKILL_TORPEDO_DAMAGE", "shortZh": "猛烈出击", "effectSummary": "鱼雷伤害 +15%", "category": "offense" },
-      { "row": 3, "col": 5, "moKey": "IDS_SKILL_DEFENSE_HP", "shortZh": "加血", "effectSummary": "每战舰等级增加基础生命值 +450", "category": "defense" },
-      { "row": 3, "col": 6, "moKey": "IDS_SKILL_CONSUMABLES_ADDITIONAL", "shortZh": "监督者", "effectSummary": "全部战舰消耗品使用次数 +1", "category": "utility" },
-
-      { "row": 4, "col": 1, "moKey": "IDS_SKILL_TRIGGER_GM_ATBA_RELOAD_CA", "shortZh": "顶尖炮手", "effectSummary": "标准隐蔽圈内存在可见敌舰时主炮装填 -8%", "category": "offense" },
-      { "row": 4, "col": 2, "moKey": "IDS_SKILL_TRIGGER_SPEED_ACCURACY", "shortZh": "敌众我寡", "effectSummary": "主炮射程内可见敌舰多于友军时，航速 +8%、主炮散布 -10%", "category": "mobility" },
-      { "row": 4, "col": 3, "moKey": "IDS_SKILL_DETECTION_DIRECTION", "shortZh": "无线电(RPF)", "effectSummary": "持续指示最近敌舰的方位", "category": "utility" },
-      { "row": 4, "col": 4, "moKey": "IDS_SKILL_TORPEDO_RELOAD", "shortZh": "鱼雷装填", "effectSummary": "鱼雷发射管装填时间 -10%", "category": "offense" },
-      { "row": 4, "col": 5, "moKey": "IDS_SKILL_DETECTION_VISIBILITY_RANGE", "shortZh": "隐蔽专家", "effectSummary": "战舰被侦察范围 -10%", "category": "utility" },
-      { "row": 4, "col": 6, "moKey": "IDS_SKILL_AA_DAMAGE_CONSTANT_BUBBLES", "shortZh": "防空反潜", "effectSummary": "防空秒伤与黑云伤害 +10%，防空激活加速消耗品冷却", "category": "utility" }
+      {
+        "row": 1,
+        "col": 1,
+        "moKey": "IDS_SKILL_GM_TURN",
+        "shortZh": "转炮",
+        "effectSummary": "主炮塔瞄准速度: +15%",
+        "category": "offense"
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "moKey": "IDS_SKILL_TORPEDO_SPEED",
+        "shortZh": "鱼雷加速",
+        "effectSummary": "鱼雷航速: +5%；航空鱼雷速度: +5%",
+        "category": "offense"
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "moKey": "IDS_SKILL_CONSUMABLES_RELOAD",
+        "shortZh": "消耗品专员",
+        "effectSummary": "战舰消耗品的准备及装填时间: -7.5%",
+        "category": "utility"
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "moKey": "IDS_SKILL_GM_SHELL_RELOAD",
+        "shortZh": "切弹",
+        "effectSummary": "主炮组弹种切换时间: -40%",
+        "category": "offense"
+      },
+      {
+        "row": 1,
+        "col": 5,
+        "moKey": "IDS_SKILL_DETECTION_ALERT",
+        "shortZh": "敌袭预警",
+        "effectSummary": "提供从4.5公里以外向您战舰开火齐射的警告。",
+        "category": "utility"
+      },
+      {
+        "row": 1,
+        "col": 6,
+        "moKey": "IDS_SKILL_MANEUVERABILITY",
+        "shortZh": "背水一战",
+        "effectSummary": "在引擎和操舵装置瘫痪后，战舰还能保持部分航速和机动性。",
+        "category": "mobility"
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "moKey": "IDS_SKILL_HE_FIRE_PROBABILITY",
+        "shortZh": "破坏专家",
+        "effectSummary": "攻击潜艇时，除深水炸弹外所有其他弹药的爆炸半径: +15%；副炮组高爆弹造成目标起火的几率: +1%；主炮组高爆弹造成目标起火的几率: +1%",
+        "category": "offense"
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "moKey": "IDS_SKILL_TORPEDO_RELOAD",
+        "shortZh": "鱼雷装填",
+        "effectSummary": "鱼雷发射管装填时间: -10%",
+        "category": "offense"
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "moKey": "IDS_SKILL_CONSUMABLES_DURATION",
+        "shortZh": "消耗品强化",
+        "effectSummary": "发烟器消耗品总使用时间: +2.5%；引擎增压消耗品总使用时间: +2.5%；战舰发烟器消耗品作用时间: +10%；引擎加速消耗品作用时间: +10%；监视雷达消耗品作用时间: +10%；对海搜索消耗品的作用时间: +10%",
+        "category": "utility"
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "moKey": "IDS_SKILL_CONSUMABLES_SPOTTER_UPGRADE",
+        "shortZh": "空中之眼",
+        "effectSummary": "侦察机消耗品装填时间: -50%；侦察机消耗品的使用次数: +2；侦察机消耗品总使用时间: +15%",
+        "category": "utility"
+      },
+      {
+        "row": 2,
+        "col": 5,
+        "moKey": "IDS_SKILL_DETECTION_AIMING",
+        "shortZh": "优先目标",
+        "effectSummary": "被侦察指示器还会显示正在用主炮瞄准您战舰的敌人数量。",
+        "category": "utility"
+      },
+      {
+        "row": 2,
+        "col": 6,
+        "moKey": "IDS_SKILL_AA_PRIORITYSECTOR_DAMAGE_CONSTANT",
+        "shortZh": "集火训练",
+        "effectSummary": "防空优先强化: +25%；空袭武器装填时间: -15%；激活防空优先时造成的伤害: +1.5%；飞机整备时间: -10%；防空火炮齐射产生爆炸数量: +1",
+        "category": "utility"
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "moKey": "IDS_SKILL_HE_SAP_DAMAGE",
+        "shortZh": "重型HE/SAP",
+        "effectSummary": "装备149 mm及更大口径主炮组的舰艇被侦测概率: +15%；主炮组高爆弹伤害: +10%；主炮组半穿甲弹伤害: +10%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "moKey": "IDS_SKILL_TORPEDO_DAMAGE",
+        "shortZh": "猛烈出击",
+        "effectSummary": "副炮组射程: +20%；鱼雷伤害: +15%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "moKey": "IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE",
+        "shortZh": "肾上腺素",
+        "effectSummary": "副炮组装填时间: -0.2%；鱼雷发射管装填时间: -0.2%；空袭武器装载时间: -0.2%；主炮组装填时间: -0.2%；防空炮持续伤害: +0.2%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "moKey": "IDS_SKILL_AP_DAMAGE_CA",
+        "shortZh": "重型AP",
+        "effectSummary": "190 mm及更大口径主炮组穿甲弹伤害: +5%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 5,
+        "moKey": "IDS_SKILL_CONSUMABLES_ADDITIONAL",
+        "shortZh": "监督者",
+        "effectSummary": "战舰消耗品的数量: +1；战舰消耗品总使用时间: +7.5%",
+        "category": "utility"
+      },
+      {
+        "row": 3,
+        "col": 6,
+        "moKey": "IDS_SKILL_DEFENSE_HP",
+        "shortZh": "加血",
+        "effectSummary": "每一战舰等级增加的血量: +450",
+        "category": "defense"
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "moKey": "IDS_SKILL_TRIGGER_GM_ATBA_RELOAD_CA",
+        "shortZh": "顶尖炮手",
+        "effectSummary": "副炮组装填时间: -10%；标准被侦察范围内存在可见敌舰时：主炮组装填时间 -8%",
+        "category": "offense"
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "moKey": "IDS_SKILL_TRIGGER_SPEED_ACCURACY",
+        "shortZh": "敌众我寡",
+        "effectSummary": "主炮射程内可见敌舰不少于友军时：战舰最高航速 +8%；主炮组最大误差 -10%",
+        "category": "mobility"
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "moKey": "IDS_SKILL_DETECTION_DIRECTION",
+        "shortZh": "无线电(RPF)",
+        "effectSummary": "学习此技能之后，会显示离玩家最近的敌方战舰的方向。 敌方玩家会收到方位被记录的警告。",
+        "category": "utility"
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "moKey": "IDS_SKILL_HE_PENETRATION",
+        "shortZh": "IFHE",
+        "effectSummary": "高爆弹基础起火几率减半，不包含套用加成的部分；副炮组高爆弹穿甲能力: +25%；主炮组高爆弹穿甲能力: +25%",
+        "category": "offense"
+      },
+      {
+        "row": 4,
+        "col": 5,
+        "moKey": "IDS_SKILL_DETECTION_VISIBILITY_RANGE",
+        "shortZh": "隐蔽专家",
+        "effectSummary": "被侦测距离: -10%",
+        "category": "utility"
+      },
+      {
+        "row": 4,
+        "col": 6,
+        "moKey": "IDS_SKILL_AA_DAMAGE_CONSTANT_BUBBLES",
+        "shortZh": "防空反潜",
+        "effectSummary": "深水炸弹伤害: +15%；防空炮持续伤害: +25%；防空炮弹爆炸伤害: +25%；空投深水炸弹伤害: +15%；防空炮运作时：战舰消耗品冷却时间 -50%",
+        "category": "utility"
+      }
     ],
     "Destroyer": [
-      { "row": 1, "col": 1, "moKey": "IDS_SKILL_GM_TURN", "shortZh": "转炮", "effectSummary": "主炮塔回转速度 +15%", "category": "offense" },
-      { "row": 1, "col": 2, "moKey": "IDS_SKILL_TORPEDO_FLOODING_PROBABILITY", "shortZh": "进水专家", "effectSummary": "鱼雷与深水炸弹引发进水概率 +30%", "category": "offense" },
-      { "row": 1, "col": 3, "moKey": "IDS_SKILL_HE_FIRE_PROBABILITY", "shortZh": "破坏专家", "effectSummary": "高爆弹起火概率 +1%", "category": "offense" },
-      { "row": 1, "col": 4, "moKey": "IDS_SKILL_CONSUMABLES_RELOAD", "shortZh": "消耗品专员", "effectSummary": "损管以外消耗品冷却时间 -7.5%", "category": "utility" },
-      { "row": 1, "col": 5, "moKey": "IDS_SKILL_DETECTION_ALERT", "shortZh": "敌袭预警", "effectSummary": "4.5公里外敌舰齐射时给出告警", "category": "utility" },
-      { "row": 1, "col": 6, "moKey": "IDS_SKILL_DEFENSE_CRIT_PROBABILITY", "shortZh": "预防维护", "effectSummary": "主炮、鱼雷管、引擎、舵机瘫痪风险 -30%", "category": "defense" },
-
-      { "row": 2, "col": 1, "moKey": "IDS_SKILL_AP_DAMAGE_DD", "shortZh": "特重AP", "effectSummary": "主炮穿甲弹伤害 +7.5%", "category": "offense" },
-      { "row": 2, "col": 2, "moKey": "IDS_SKILL_TORPEDO_SPEED", "shortZh": "鱼雷加速", "effectSummary": "鱼雷航速 +5%", "category": "offense" },
-      { "row": 2, "col": 3, "moKey": "IDS_SKILL_HE_PENETRATION", "shortZh": "IFHE", "effectSummary": "高爆弹穿深 +25%，基础起火率减半", "category": "offense" },
-      { "row": 2, "col": 4, "moKey": "IDS_SKILL_CONSUMABLES_DURATION", "shortZh": "消耗品强化", "effectSummary": "烟雾、加速、水听等消耗品持续时间 +10%", "category": "utility" },
-      { "row": 2, "col": 5, "moKey": "IDS_SKILL_DETECTION_AIMING", "shortZh": "优先目标", "effectSummary": "显示正在用主炮瞄准你的敌舰数量", "category": "utility" },
-      { "row": 2, "col": 6, "moKey": "IDS_SKILL_MANEUVERABILITY", "shortZh": "背水一战", "effectSummary": "引擎与舵机瘫痪时仍保持部分航速与转向能力", "category": "mobility" },
-
-      { "row": 3, "col": 1, "moKey": "IDS_SKILL_GM_RELOAD_AA_DAMAGE_CONSTANT", "shortZh": "主炮专员", "effectSummary": "主炮装填时间 -5%，防空秒伤 +10%", "category": "offense" },
-      { "row": 3, "col": 2, "moKey": "IDS_SKILL_TORPEDO_RELOAD", "shortZh": "鱼雷装填", "effectSummary": "鱼雷发射管装填时间 -10%", "category": "offense" },
-      { "row": 3, "col": 3, "moKey": "IDS_SKILL_TORPEDO_DAMAGE", "shortZh": "猛烈出击", "effectSummary": "鱼雷伤害 +15%", "category": "offense" },
-      { "row": 3, "col": 4, "moKey": "IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE", "shortZh": "肾上腺素", "effectSummary": "每损失 1% 血量，全部武器装填 -0.2%，防空秒伤 +0.2%", "category": "offense" },
-      { "row": 3, "col": 5, "moKey": "IDS_SKILL_DEFENSE_HP", "shortZh": "加血", "effectSummary": "每战舰等级增加基础生命值 +350", "category": "defense" },
-      { "row": 3, "col": 6, "moKey": "IDS_SKILL_CONSUMABLES_ADDITIONAL", "shortZh": "监督者", "effectSummary": "全部战舰消耗品使用次数 +1", "category": "utility" },
-
-      { "row": 4, "col": 1, "moKey": "IDS_SKILL_GM_RANGE_AA_DAMAGE_BUBBLES", "shortZh": "射程炮", "effectSummary": "主炮射程 +20%，防空黑云伤害 +15%", "category": "offense" },
-      { "row": 4, "col": 2, "moKey": "IDS_SKILL_TRIGGER_SPEED", "shortZh": "默默速行", "effectSummary": "保持未被发现时航速 +8%，但主炮装填 +5%", "category": "mobility" },
-      { "row": 4, "col": 3, "moKey": "IDS_SKILL_TRIGGER_GM_RELOAD", "shortZh": "无畏斗士", "effectSummary": "被敌人发现时主炮装填 -10%，防空黑云 +1", "category": "offense" },
-      { "row": 4, "col": 4, "moKey": "IDS_SKILL_DETECTION_DIRECTION", "shortZh": "无线电(RPF)", "effectSummary": "持续指示最近敌舰的方位", "category": "utility" },
-      { "row": 4, "col": 5, "moKey": "IDS_SKILL_DETECTION_VISIBILITY_RANGE", "shortZh": "隐蔽专家", "effectSummary": "战舰被侦察范围 -10%", "category": "utility" },
-      { "row": 4, "col": 6, "moKey": "IDS_SKILL_TRIGGER_SPREADING", "shortZh": "眼花缭乱", "effectSummary": "被点亮后 15 秒内敌舰对你射击散布 +20%，航速 +8%", "category": "defense" }
+      {
+        "row": 1,
+        "col": 1,
+        "moKey": "IDS_SKILL_GM_TURN",
+        "shortZh": "转炮",
+        "effectSummary": "主炮塔瞄准速度: +15%",
+        "category": "offense"
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "moKey": "IDS_SKILL_TORPEDO_FLOODING_PROBABILITY",
+        "shortZh": "进水专家",
+        "effectSummary": "造成进水的机率: +30%",
+        "category": "offense"
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "moKey": "IDS_SKILL_CONSUMABLES_RELOAD",
+        "shortZh": "消耗品专员",
+        "effectSummary": "战舰消耗品的准备及装填时间: -7.5%",
+        "category": "utility"
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "moKey": "IDS_SKILL_GM_SHELL_RELOAD",
+        "shortZh": "切弹",
+        "effectSummary": "主炮组弹种切换时间: -40%",
+        "category": "offense"
+      },
+      {
+        "row": 1,
+        "col": 5,
+        "moKey": "IDS_SKILL_DETECTION_ALERT",
+        "shortZh": "敌袭预警",
+        "effectSummary": "提供从4.5公里以外向您战舰开火齐射的警告。",
+        "category": "utility"
+      },
+      {
+        "row": 1,
+        "col": 6,
+        "moKey": "IDS_SKILL_DEFENSE_CRIT_PROBABILITY",
+        "shortZh": "预防维护",
+        "effectSummary": "副炮组存活性: +15%；配件失去作用机率: -30%；防空炮耐久度: +15%",
+        "category": "defense"
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "moKey": "IDS_SKILL_HE_FIRE_PROBABILITY",
+        "shortZh": "破坏专家",
+        "effectSummary": "攻击潜艇时，除深水炸弹外所有其他弹药的爆炸半径: +15%；副炮组高爆弹造成目标起火的几率: +1%；主炮组高爆弹造成目标起火的几率: +1%",
+        "category": "offense"
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "moKey": "IDS_SKILL_TORPEDO_SPEED",
+        "shortZh": "鱼雷加速",
+        "effectSummary": "鱼雷航速: +5%；航空鱼雷速度: +5%",
+        "category": "offense"
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "moKey": "IDS_SKILL_CONSUMABLES_DURATION",
+        "shortZh": "消耗品强化",
+        "effectSummary": "发烟器消耗品总使用时间: +2.5%；引擎增压消耗品总使用时间: +2.5%；战舰发烟器消耗品作用时间: +10%；引擎加速消耗品作用时间: +10%；监视雷达消耗品作用时间: +10%；对海搜索消耗品的作用时间: +10%",
+        "category": "utility"
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "moKey": "IDS_SKILL_AP_DAMAGE_DD",
+        "shortZh": "特重AP",
+        "effectSummary": "深水炸弹伤害: +10%；主炮组穿甲弹伤害: +7.5%",
+        "category": "offense"
+      },
+      {
+        "row": 2,
+        "col": 5,
+        "moKey": "IDS_SKILL_DETECTION_AIMING",
+        "shortZh": "优先目标",
+        "effectSummary": "被侦察指示器还会显示正在用主炮瞄准您战舰的敌人数量。",
+        "category": "utility"
+      },
+      {
+        "row": 2,
+        "col": 6,
+        "moKey": "IDS_SKILL_MANEUVERABILITY",
+        "shortZh": "背水一战",
+        "effectSummary": "在引擎和操舵装置瘫痪后，战舰还能保持部分航速和机动性。",
+        "category": "mobility"
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "moKey": "IDS_SKILL_GM_RELOAD_AA_DAMAGE_CONSTANT",
+        "shortZh": "主炮专员",
+        "effectSummary": "防空炮持续伤害: +10%；主炮组装填时间: -5%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "moKey": "IDS_SKILL_TORPEDO_RELOAD",
+        "shortZh": "鱼雷装填",
+        "effectSummary": "鱼雷发射管装填时间: -10%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "moKey": "IDS_SKILL_ARMAMENT_RELOAD_AA_DAMAGE",
+        "shortZh": "肾上腺素",
+        "effectSummary": "副炮组装填时间: -0.2%；鱼雷发射管装填时间: -0.2%；空袭武器装载时间: -0.2%；主炮组装填时间: -0.2%；防空炮持续伤害: +0.2%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "moKey": "IDS_SKILL_HE_PENETRATION",
+        "shortZh": "IFHE",
+        "effectSummary": "高爆弹基础起火几率减半，不包含套用加成的部分；副炮组高爆弹穿甲能力: +25%；主炮组高爆弹穿甲能力: +25%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 5,
+        "moKey": "IDS_SKILL_CONSUMABLES_ADDITIONAL",
+        "shortZh": "监督者",
+        "effectSummary": "战舰消耗品的数量: +1；战舰消耗品总使用时间: +7.5%",
+        "category": "utility"
+      },
+      {
+        "row": 3,
+        "col": 6,
+        "moKey": "IDS_SKILL_DEFENSE_HP",
+        "shortZh": "加血",
+        "effectSummary": "每一战舰等级增加的血量: +350",
+        "category": "defense"
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "moKey": "IDS_SKILL_GM_RANGE_AA_DAMAGE_BUBBLES",
+        "shortZh": "射程炮",
+        "effectSummary": "防空炮弹爆炸伤害: +15%；联装主炮射程: +20%",
+        "category": "offense"
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "moKey": "IDS_SKILL_TRIGGER_SPEED",
+        "shortZh": "默默速行",
+        "effectSummary": "主炮组装填时间: +5%；未被发现时：战舰最高航速 +8%",
+        "category": "mobility"
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "moKey": "IDS_SKILL_DETECTION_DIRECTION",
+        "shortZh": "无线电(RPF)",
+        "effectSummary": "学习此技能之后，会显示离玩家最近的敌方战舰的方向。 敌方玩家会收到方位被记录的警告。",
+        "category": "utility"
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "moKey": "IDS_SKILL_TRIGGER_GM_RELOAD",
+        "shortZh": "无畏斗士",
+        "effectSummary": "防空火炮齐射产生爆炸数量: +1；被敌人发现时：主炮组装填时间 -10%",
+        "category": "offense"
+      },
+      {
+        "row": 4,
+        "col": 5,
+        "moKey": "IDS_SKILL_DETECTION_VISIBILITY_RANGE",
+        "shortZh": "隐蔽专家",
+        "effectSummary": "被侦测距离: -10%",
+        "category": "utility"
+      },
+      {
+        "row": 4,
+        "col": 6,
+        "moKey": "IDS_SKILL_TRIGGER_SPREADING",
+        "shortZh": "眼花缭乱",
+        "effectSummary": "被发现后 15 秒内：敌舰向您射击的最大散布误差 +20%；战舰航速 +8%",
+        "category": "defense"
+      }
     ],
     "AirCarrier": [
-      { "row": 1, "col": 1, "moKey": "IDS_SKILL_PLANES_FORSAGE_RENEWAL", "shortZh": "最后一搏", "effectSummary": "最后一次攻击波次完全恢复飞机引擎增压", "category": "air" },
-      { "row": 1, "col": 2, "moKey": "IDS_SKILL_PLANES_FORSAGE_DURATION", "shortZh": "引擎增压", "effectSummary": "中队引擎增压持续时间 +5%", "category": "air" },
-      { "row": 1, "col": 3, "moKey": "IDS_SKILL_PLANES_CONSUMABLES_SPEEDBOOSTER_RELOAD", "shortZh": "引擎技师", "effectSummary": "引擎冷却消耗品整备时间 -10%", "category": "air" },
-      { "row": 1, "col": 4, "moKey": "IDS_SKILL_PLANES_RELOAD", "shortZh": "制空权", "effectSummary": "飞机整备恢复时间 -5%", "category": "air" },
-      { "row": 1, "col": 5, "moKey": "IDS_SKILL_CONSUMABLES_FIGHTER_ADDITIONAL", "shortZh": "截击指挥", "effectSummary": "航母截击机起飞时额外增加 1 架战斗机", "category": "utility" },
-      { "row": 1, "col": 6, "moKey": "IDS_SKILL_PLANES_CONSUMABLES_CALLFIGHTERS_RANGE", "shortZh": "寻之击之", "effectSummary": "巡逻战斗机与截击机巡逻半径 +10%", "category": "utility" },
-
-      { "row": 2, "col": 1, "moKey": "IDS_SKILL_PLANES_TORPEDO_ARMINGRANGE", "shortZh": "鱼雷轰炸机", "effectSummary": "空投鱼雷上膛距离 -10%", "category": "offense" },
-      { "row": 2, "col": 2, "moKey": "IDS_SKILL_PLANES_TORPEDO_SPEED", "shortZh": "空投雷速", "effectSummary": "航空鱼雷航速 +5%", "category": "offense" },
-      { "row": 2, "col": 3, "moKey": "IDS_SKILL_PLANES_SPEED", "shortZh": "改进引擎", "effectSummary": "飞机巡航速度 +2.5%", "category": "air" },
-      { "row": 2, "col": 4, "moKey": "IDS_SKILL_PLANES_CONSUMABLES_ACTIVE_MANEUVERING_UPGRADE", "shortZh": "战斗机动", "effectSummary": "规避机动消耗品持续时间提升并强化防空减伤", "category": "defense" },
-      { "row": 2, "col": 5, "moKey": "IDS_SKILL_AA_DAMAGE_CONSTANT_BUBBLES_CV", "shortZh": "副武器专家", "effectSummary": "航母防空与副炮属性提升", "category": "defense" },
-      { "row": 2, "col": 6, "moKey": "IDS_SKILL_PLANES_CONSUMABLES_CALLFIGHTERS_ADDITIONAL", "shortZh": "巡逻队长", "effectSummary": "巡逻战斗机召唤数量与持续时间强化", "category": "utility" },
-
-      { "row": 3, "col": 1, "moKey": "IDS_SKILL_PLANES_AIMING_BOOST", "shortZh": "稳定瞄准", "effectSummary": "飞机瞄准缩圈速度 +7.5%", "category": "offense" },
-      { "row": 3, "col": 2, "moKey": "IDS_SKILL_PLANES_AP_DAMAGE", "shortZh": "增强穿甲", "effectSummary": "穿甲火箭弹与穿甲炸弹伤害 +5%", "category": "offense" },
-      { "row": 3, "col": 3, "moKey": "IDS_SKILL_HE_FIRE_PROBABILITY_CV", "shortZh": "起火专家", "effectSummary": "高爆火箭弹与高爆炸弹起火率提升", "category": "offense" },
-      { "row": 3, "col": 4, "moKey": "IDS_SKILL_PLANES_DEFENSE_DAMAGE_CONSTANT", "shortZh": "飞机装甲", "effectSummary": "飞机受到的持续防空伤害 -10%", "category": "defense" },
-      { "row": 3, "col": 5, "moKey": "IDS_SKILL_PLANES_HP", "shortZh": "飞机加血", "effectSummary": "每战舰等级增加飞机生命值 +25", "category": "defense" },
-      { "row": 3, "col": 6, "moKey": "IDS_SKILL_PLANES_CONSUMABLES_CALLFIGHTERS_UPGRADE", "shortZh": "截击机", "effectSummary": "将巡逻战斗机替换为截击机（免疫防空且视野缩小）", "category": "utility" },
-
-      { "row": 4, "col": 1, "moKey": "IDS_SKILL_PLANES_DIVEBOMBER_SPEED", "shortZh": "轰炸控速", "effectSummary": "轰炸机巡航速度 +5%", "category": "air" },
-      { "row": 4, "col": 2, "moKey": "IDS_SKILL_PLANES_TORPEDO_UW_REDUCED", "shortZh": "近发引信", "effectSummary": "航空鱼雷忽视敌舰 10% 鱼雷防护减伤", "category": "offense" },
-      { "row": 4, "col": 3, "moKey": "IDS_SKILL_PLANES_CONSUMABLES_REGENERATEHEALTH_UPGRADE", "shortZh": "维修专员", "effectSummary": "中队维修消耗品 +1 次数且回复量提升", "category": "defense" },
-      { "row": 4, "col": 4, "moKey": "IDS_SKILL_PLANES_DEFENSE_DAMAGE_BUBBLES", "shortZh": "增强装甲", "effectSummary": "飞机受到的防空黑云爆炸伤害 -25%", "category": "defense" },
-      { "row": 4, "col": 5, "moKey": "IDS_SKILL_DETECTION_VISIBILITY_CRASHCREW", "shortZh": "隐蔽威胁", "effectSummary": "航母本体被侦察范围 -15%，损管持续时间提升", "category": "utility" },
-      { "row": 4, "col": 6, "moKey": "IDS_SKILL_PLANES_CONSUMABLES_CALLFIGHTERS_PREPARATIONTIME", "shortZh": "迅速反应", "effectSummary": "巡逻战斗机/截击机锁定敌机时间大幅缩短", "category": "utility" }
+      {
+        "row": 1,
+        "col": 1,
+        "moKey": "IDS_SKILL_PLANES_FORSAGE_RENEWAL",
+        "shortZh": "最后一搏",
+        "effectSummary": "为航空母舰飞机的最后一次攻击序列完全恢复引擎增压。",
+        "category": "air"
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "moKey": "IDS_SKILL_PLANES_FORSAGE_DURATION",
+        "shortZh": "引擎增压",
+        "effectSummary": "引擎增压时间: +5%",
+        "category": "air"
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "moKey": "IDS_SKILL_PLANES_CONSUMABLES_SPEEDBOOSTER_RELOAD",
+        "shortZh": "引擎技师",
+        "effectSummary": "引擎冷却消耗品装填时间: -20%",
+        "category": "air"
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "moKey": "IDS_SKILL_PLANES_RELOAD",
+        "shortZh": "制空权",
+        "effectSummary": "飞机整备时间: -5%",
+        "category": "air"
+      },
+      {
+        "row": 1,
+        "col": 5,
+        "moKey": "IDS_SKILL_CONSUMABLES_FIGHTER_ADDITIONAL",
+        "shortZh": "截击指挥",
+        "effectSummary": "飞机数量: +1",
+        "category": "utility"
+      },
+      {
+        "row": 1,
+        "col": 6,
+        "moKey": "IDS_SKILL_PLANES_CONSUMABLES_CALLFIGHTERS_RANGE",
+        "shortZh": "寻之击之",
+        "effectSummary": "巡逻半径: +10%",
+        "category": "utility"
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "moKey": "IDS_SKILL_PLANES_TORPEDO_ARMINGRANGE",
+        "shortZh": "鱼雷轰炸机",
+        "effectSummary": "鱼雷瞄准距离: -10%",
+        "category": "offense"
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "moKey": "IDS_SKILL_PLANES_TORPEDO_SPEED",
+        "shortZh": "空投雷速",
+        "effectSummary": "航空鱼雷速度: +5%",
+        "category": "offense"
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "moKey": "IDS_SKILL_PLANES_SPEED",
+        "shortZh": "改进引擎",
+        "effectSummary": "中队航速: +2.5%",
+        "category": "air"
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "moKey": "IDS_SKILL_PLANES_CONSUMABLES_ACTIVE_MANEUVERING_UPGRADE",
+        "shortZh": "战斗机动",
+        "effectSummary": "机动规避消耗品使用次数: +1；机动规避消耗品冷却时间: -5%",
+        "category": "defense"
+      },
+      {
+        "row": 2,
+        "col": 5,
+        "moKey": "IDS_SKILL_AA_DAMAGE_CONSTANT_BUBBLES_CV",
+        "shortZh": "副武器专家",
+        "effectSummary": "深水炸弹伤害: +10%；副炮组装填时间: -10%；防空炮持续伤害: +10%；防空炮弹爆炸伤害: +10%",
+        "category": "defense"
+      },
+      {
+        "row": 2,
+        "col": 6,
+        "moKey": "IDS_SKILL_PLANES_CONSUMABLES_CALLFIGHTERS_ADDITIONAL",
+        "shortZh": "巡逻队长",
+        "effectSummary": "巡逻战斗机和截击机消耗品使用次数: +1",
+        "category": "utility"
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "moKey": "IDS_SKILL_PLANES_AIMING_BOOST",
+        "shortZh": "稳定瞄准",
+        "effectSummary": "轰炸机瞄准速度: +7.5%；跳弹轰炸机瞄准速度: +7.5%；攻击机瞄准速度: +7.5%；鱼雷轰炸机瞄准速度: +7.5%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "moKey": "IDS_SKILL_PLANES_AP_DAMAGE",
+        "shortZh": "增强穿甲",
+        "effectSummary": "穿甲炸弹伤害: +3%；穿甲火箭弹伤害: +3%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "moKey": "IDS_SKILL_HE_FIRE_PROBABILITY_CV",
+        "shortZh": "起火专家",
+        "effectSummary": "高爆炸弹造成目标起火的几率: +5%；高爆火箭弹造成目标起火的几率: +1%",
+        "category": "offense"
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "moKey": "IDS_SKILL_PLANES_DEFENSE_DAMAGE_CONSTANT",
+        "shortZh": "飞机装甲",
+        "effectSummary": "降低持续性防空伤害: -10%",
+        "category": "defense"
+      },
+      {
+        "row": 3,
+        "col": 5,
+        "moKey": "IDS_SKILL_PLANES_HP",
+        "shortZh": "飞机加血",
+        "effectSummary": "每一战舰等级的飞机血量增加: +25",
+        "category": "defense"
+      },
+      {
+        "row": 3,
+        "col": 6,
+        "moKey": "IDS_SKILL_PLANES_CONSUMABLES_CALLFIGHTERS_UPGRADE",
+        "shortZh": "截击机",
+        "effectSummary": "不攻击敌方战斗机；巡逻半径: +10%；免疫敌战斗机伤害",
+        "category": "utility"
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "moKey": "IDS_SKILL_PLANES_DIVEBOMBER_SPEED",
+        "shortZh": "轰炸控速",
+        "effectSummary": "轰炸机巡航速度: +5%；跳弹轰炸机巡航速度: +5%",
+        "category": "air"
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "moKey": "IDS_SKILL_PLANES_TORPEDO_UW_REDUCED",
+        "shortZh": "近发引信",
+        "effectSummary": "鱼雷防护。伤害提升: +10%",
+        "category": "offense"
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "moKey": "IDS_SKILL_ATBA_UPGRADE",
+        "shortZh": "防御火力",
+        "effectSummary": "副炮组射程: +20%；副炮组炮弹的最大误差: -30%",
+        "category": "defense"
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "moKey": "IDS_SKILL_PLANES_DEFENSE_DAMAGE_BUBBLES",
+        "shortZh": "增强装甲",
+        "effectSummary": "防空炮弹爆炸伤害降低: -25%",
+        "category": "defense"
+      },
+      {
+        "row": 4,
+        "col": 5,
+        "moKey": "IDS_SKILL_DETECTION_VISIBILITY_CRASHCREW",
+        "shortZh": "隐蔽威胁",
+        "effectSummary": "被侦测距离: -15%；航空中队返回航母的速度: -50%；伤害控制小组消耗品的重新装载时间: -20%；到达安全高度所需时间: -50%",
+        "category": "utility"
+      },
+      {
+        "row": 4,
+        "col": 6,
+        "moKey": "IDS_SKILL_PLANES_CONSUMABLES_CALLFIGHTERS_PREPARATIONTIME",
+        "shortZh": "迅速反应",
+        "effectSummary": "消耗品的作用时间: +25%；到达时间: +50%；攻击前所需时间: -80%",
+        "category": "utility"
+      }
     ],
     "Submarine": [
-      { "row": 1, "col": 1, "moKey": "IDS_SKILL_TRIGGER_PINGER_RELOAD_BUFF", "shortZh": "增强声呐", "effectSummary": "被敌人发现时缩短声呐脉冲冷却时间", "category": "sonar" },
-      { "row": 1, "col": 2, "moKey": "IDS_SKILL_TORPEDO_FLOODING_PROBABILITY", "shortZh": "进水专家", "effectSummary": "鱼雷引发进水概率 +30%", "category": "offense" },
-      { "row": 1, "col": 3, "moKey": "IDS_SKILL_TRIGGER_CONS_RUDDER_TIME_COEFF", "shortZh": "舵手", "effectSummary": "启用水听器后 15 秒内缩短方向舵与水平舵换挡时间", "category": "mobility" },
-      { "row": 1, "col": 4, "moKey": "IDS_SKILL_DETECTION_ALERT", "shortZh": "敌袭预警", "effectSummary": "4.5公里外敌舰向你齐射时给出告警", "category": "utility" },
-      { "row": 1, "col": 5, "moKey": "IDS_SKILL_DEFENSE_CRIT_PROBABILITY", "shortZh": "预防维护", "effectSummary": "声呐、鱼雷发射管、舵机与引擎瘫痪风险 -30%", "category": "defense" },
-
-      { "row": 2, "col": 1, "moKey": "IDS_SKILL_TRIGGER_PINGER_SPEED_BUFF", "shortZh": "脉冲加速", "effectSummary": "下潜能力低于 33% 时提高声呐脉冲传播速度", "category": "sonar" },
-      { "row": 2, "col": 2, "moKey": "IDS_SKILL_TORPEDO_SPEED", "shortZh": "鱼雷加速", "effectSummary": "鱼雷航速 +5%", "category": "offense" },
-      { "row": 2, "col": 3, "moKey": "IDS_SKILL_SUBMARINE_CONSUMABLES_DURATION", "shortZh": "消耗品强化", "effectSummary": "水听器、潜艇监视等消耗品持续时间 +10%", "category": "utility" },
-      { "row": 2, "col": 4, "moKey": "IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD", "shortZh": "消耗品专员", "effectSummary": "损管以外消耗品冷却时间 -7.5%", "category": "utility" },
-      { "row": 2, "col": 5, "moKey": "IDS_SKILL_MANEUVERABILITY", "shortZh": "背水一战", "effectSummary": "引擎与舵机瘫痪时仍保持部分机动能力", "category": "mobility" },
-      { "row": 2, "col": 6, "moKey": "IDS_SKILL_DETECTION_AIMING", "shortZh": "优先目标", "effectSummary": "显示正在瞄准你的敌舰数量", "category": "utility" },
-
-      { "row": 3, "col": 1, "moKey": "IDS_SKILL_SUBMARINE_HOLD_SECTORS", "shortZh": "声呐士官", "effectSummary": "延长声呐高亮脉冲区域持续时间", "category": "sonar" },
-      { "row": 3, "col": 2, "moKey": "IDS_SKILL_TORPEDO_DAMAGE", "shortZh": "猛烈出击", "effectSummary": "普通鱼雷伤害提升", "category": "offense" },
-      { "row": 3, "col": 3, "moKey": "IDS_SKILL_TRIGGER_SEEN_TORPEDO_RELOAD", "shortZh": "鱼雷手训练", "effectSummary": "被敌人发现时缩短鱼雷发射管装填时间", "category": "offense" },
-      { "row": 3, "col": 4, "moKey": "IDS_SKILL_SUBMARINE_BATTERY_CAPACITY", "shortZh": "蓄电池容量", "effectSummary": "增加最大下潜能力储备", "category": "mobility" },
-      { "row": 3, "col": 5, "moKey": "IDS_SKILL_SUBMARINE_DANGER_ALERT", "shortZh": "戒备", "effectSummary": "未亮状态下进入敌方水听/雷达/潜艇监视范围时发出预警", "category": "utility" },
-      { "row": 3, "col": 6, "moKey": "IDS_SKILL_DEFENSE_HP", "shortZh": "加血", "effectSummary": "每战舰等级增加基础生命值", "category": "defense" },
-
-      { "row": 4, "col": 1, "moKey": "IDS_SKILL_TRIGGER_CONS_SONAR_TIME_COEFF", "shortZh": "声呐专家", "effectSummary": "启用水听后 30 秒内命中的声呐高亮效果持续时间延长", "category": "sonar" },
-      { "row": 4, "col": 2, "moKey": "IDS_SKILL_SUBMARINE_TORPEDO_PING_DAMAGE", "shortZh": "鱼雷瞄准", "effectSummary": "声呐导向鱼雷命中双高亮区域时伤害提高", "category": "offense" },
-      { "row": 4, "col": 3, "moKey": "IDS_SKILL_ARMAMENT_RELOAD_SUBMARINE", "shortZh": "肾上腺素", "effectSummary": "每损失 1% 血量，鱼雷装填与声呐参数强化", "category": "offense" },
-      { "row": 4, "col": 4, "moKey": "IDS_SKILL_SUBMARINE_BATTERY_BURN_DOWN", "shortZh": "蓄电池效率", "effectSummary": "下潜能力低于 50% 时位于水面大幅加快恢复速率", "category": "mobility" },
-      { "row": 4, "col": 5, "moKey": "IDS_SKILL_SUBMARINE_SPEED", "shortZh": "增大螺旋桨", "effectSummary": "下潜能力低于 50% 时水面与潜望深度航速大幅提升", "category": "mobility" },
-      { "row": 4, "col": 6, "moKey": "IDS_SKILL_CONSUMABLES_ADDITIONAL", "shortZh": "监督者", "effectSummary": "全部战舰消耗品使用次数 +1", "category": "utility" }
+      {
+        "row": 1,
+        "col": 1,
+        "moKey": "IDS_SKILL_TRIGGER_PINGER_RELOAD_BUFF",
+        "shortZh": "增强声呐",
+        "effectSummary": "被敌人发现时：声呐冷却时间 -25%",
+        "category": "sonar"
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "moKey": "IDS_SKILL_TORPEDO_FLOODING_PROBABILITY",
+        "shortZh": "进水专家",
+        "effectSummary": "造成进水的机率: +30%",
+        "category": "offense"
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "moKey": "IDS_SKILL_TRIGGER_CONS_RUDDER_TIME_COEFF",
+        "shortZh": "舵手",
+        "effectSummary": "启用水听器后 15 秒内：方向舵与水平舵换档时间 -20%",
+        "category": "mobility"
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "moKey": "IDS_SKILL_DETECTION_AIMING",
+        "shortZh": "优先目标",
+        "effectSummary": "被侦察指示器还会显示正在用主炮瞄准您战舰的敌人数量。",
+        "category": "utility"
+      },
+      {
+        "row": 1,
+        "col": 5,
+        "moKey": "IDS_SKILL_DETECTION_ALERT",
+        "shortZh": "敌袭预警",
+        "effectSummary": "提供从4.5公里以外向您战舰开火齐射的警告。",
+        "category": "utility"
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "moKey": "IDS_SKILL_SUBMARINE_BATTERY_CAPACITY",
+        "shortZh": "蓄电池容量",
+        "effectSummary": "每秒恢复的下潜能力: -20%；下潜能力: +10%",
+        "category": "utility"
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "moKey": "IDS_SKILL_TRIGGER_SEEN_TORPEDO_RELOAD",
+        "shortZh": "鱼雷手训练",
+        "effectSummary": "被敌人发现时：鱼雷发射管装填时间 -15%",
+        "category": "offense"
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "moKey": "IDS_SKILL_SUBMARINE_CONSUMABLES_DURATION",
+        "shortZh": "消耗品强化",
+        "effectSummary": "战舰消耗品作用时间: +5%；战舰消耗品总使用时间: +1.25%",
+        "category": "utility"
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "moKey": "IDS_SKILL_DEFENSE_CRIT_PROBABILITY",
+        "shortZh": "预防维护",
+        "effectSummary": "配件失去作用机率: -30%",
+        "category": "defense"
+      },
+      {
+        "row": 2,
+        "col": 5,
+        "moKey": "IDS_SKILL_MANEUVERABILITY",
+        "shortZh": "背水一战",
+        "effectSummary": "在引擎和操舵装置瘫痪后，战舰还能保持部分航速和机动性。",
+        "category": "mobility"
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "moKey": "IDS_SKILL_TRIGGER_PINGER_SPEED_BUFF",
+        "shortZh": "脉冲加速",
+        "effectSummary": "剩余下潜能力低于 33% 时：声呐脉冲速度 +20%",
+        "category": "sonar"
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "moKey": "IDS_SKILL_SUBMARINE_HOLD_SECTORS",
+        "shortZh": "声呐士官",
+        "effectSummary": "第二次被高亮部位脉冲效果持续时长: -15%；区域被高亮后脉冲效果持续时长: +25%",
+        "category": "sonar"
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "moKey": "IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD",
+        "shortZh": "消耗品专员",
+        "effectSummary": "消耗品准备及冷却时间: -15%",
+        "category": "utility"
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "moKey": "IDS_SKILL_SUBMARINE_DANGER_ALERT",
+        "shortZh": "戒备",
+        "effectSummary": "未被发现的潜艇在进入敌方已启用对海搜索、监视雷达或潜艇监视设备消耗品的作用范围时，将会显示指示器。 如果您在指示器显示时改变下潜深度，那您有可能会被发现。",
+        "category": "utility"
+      },
+      {
+        "row": 3,
+        "col": 5,
+        "moKey": "IDS_SKILL_CONSUMABLES_ADDITIONAL",
+        "shortZh": "监督者",
+        "effectSummary": "战舰消耗品的数量: +1；战舰消耗品总使用时间: +7.5%",
+        "category": "utility"
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "moKey": "IDS_SKILL_ARMAMENT_RELOAD_SUBMARINE",
+        "shortZh": "肾上腺素",
+        "effectSummary": "副炮组装填时间: -0.25%；鱼雷发射管装填时间: -0.25%；声吶冷却时间: -0.25%；主炮组装填时间: -0.25%；空袭武器装载时间: -0.25%",
+        "category": "offense"
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "moKey": "IDS_SKILL_SUBMARINE_TORPEDO_PING_DAMAGE",
+        "shortZh": "鱼雷瞄准大师",
+        "effectSummary": "鱼雷伤害: +15%",
+        "category": "offense"
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "moKey": "IDS_SKILL_TRIGGER_CONS_SONAR_TIME_COEFF",
+        "shortZh": "声呐专家",
+        "effectSummary": "启用水听器后 30 秒内高亮区域：脉冲持续时间 +20%",
+        "category": "sonar"
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "moKey": "IDS_SKILL_SUBMARINE_BATTERY_BURN_DOWN",
+        "shortZh": "蓄电池效率",
+        "effectSummary": "剩余下潜能力低于 50% 且位于水面时：下潜能力恢复速率 +20%",
+        "category": "utility"
+      },
+      {
+        "row": 4,
+        "col": 5,
+        "moKey": "IDS_SKILL_SUBMARINE_SPEED",
+        "shortZh": "螺旋桨轴",
+        "effectSummary": "剩余下潜能力低于 50% 时：水面与潜望深度航速 +18%",
+        "category": "mobility"
+      }
     ]
   }
 }

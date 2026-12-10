@@ -11,7 +11,7 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "data:seed": "python scripts/excel_to_seed.py",
-    "data:skills": "python scripts/extract_mo_skills.py",
+    "data:skills": "node scripts/extract_skills_from_wg.mjs",
     "data:ships": "node scripts/extract_ship_catalog.mjs"
   },
   "dependencies": {

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T05:57:18.538863+00:00",
+  "generatedAt": "2026-12-10T14:13:43.082Z",
   "moSource": "global.mo",
   "profiles": [
     {
@@ -17,7 +17,8 @@
           "moKey": "IDS_SKILL_GM_SHELL_RELOAD",
           "shipClasses": [
             "Battleship",
-            "Cruiser"
+            "Cruiser",
+            "Destroyer"
           ],
           "bonusSummary": "切弹时间缩短强化至 -60%"
         },
@@ -60,7 +61,8 @@
           "moKey": "IDS_SKILL_GM_SHELL_RELOAD",
           "shipClasses": [
             "Battleship",
-            "Cruiser"
+            "Cruiser",
+            "Destroyer"
           ],
           "bonusSummary": "切弹时间缩短强化至 -60%"
         },
@@ -135,10 +137,16 @@
           "moKey": "IDS_SKILL_DEFENSE_HP",
           "shipClasses": [
             "Cruiser",
-            "Destroyer",
-            "Submarine"
+            "Destroyer"
           ],
           "bonusSummary": "每级额外生命值强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_PLANES_HP",
+          "shipClasses": [
+            "AirCarrier"
+          ],
+          "bonusSummary": "每级额外飞机生命值强化提升"
         },
         {
           "moKey": "IDS_SKILL_DEFENSE_CRIT_PROBABILITY",
@@ -168,10 +176,16 @@
           "shipClasses": [
             "Battleship",
             "Cruiser",
-            "Destroyer",
-            "Submarine"
+            "Destroyer"
           ],
           "bonusSummary": "消耗品装填缩短强化至 -10%"
+        },
+        {
+          "moKey": "IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD",
+          "shipClasses": [
+            "Submarine"
+          ],
+          "bonusSummary": "潜艇消耗品准备及冷却缩短强化提升"
         }
       ],
       "talents": [
@@ -335,10 +349,16 @@
           "shipClasses": [
             "Battleship",
             "Cruiser",
-            "Destroyer",
-            "Submarine"
+            "Destroyer"
           ],
           "bonusSummary": "消耗品专员冷却强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD",
+          "shipClasses": [
+            "Submarine"
+          ],
+          "bonusSummary": "潜艇消耗品专员冷却强化提升"
         },
         {
           "moKey": "IDS_SKILL_PLANES_DEFENSE_DAMAGE_CONSTANT",
@@ -384,10 +404,16 @@
           "shipClasses": [
             "Battleship",
             "Cruiser",
-            "Destroyer",
-            "Submarine"
+            "Destroyer"
           ],
           "bonusSummary": "消耗品专员强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD",
+          "shipClasses": [
+            "Submarine"
+          ],
+          "bonusSummary": "潜艇消耗品专员冷却强化提升"
         },
         {
           "moKey": "IDS_SKILL_GM_TURN",
@@ -416,10 +442,16 @@
           "moKey": "IDS_SKILL_DEFENSE_HP",
           "shipClasses": [
             "Cruiser",
-            "Destroyer",
-            "Submarine"
+            "Destroyer"
           ],
           "bonusSummary": "生存专家每级生命值强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_PLANES_HP",
+          "shipClasses": [
+            "AirCarrier"
+          ],
+          "bonusSummary": "每级额外飞机生命值强化提升"
         }
       ],
       "talents": [
@@ -463,6 +495,13 @@
           "bonusSummary": "肾上腺素飙升强化至每 1% 血量 -0.25%"
         },
         {
+          "moKey": "IDS_SKILL_ARMAMENT_RELOAD_SUBMARINE",
+          "shipClasses": [
+            "Submarine"
+          ],
+          "bonusSummary": "潜艇肾上腺素飙升强化提升"
+        },
+        {
           "moKey": "IDS_SKILL_GM_TURN",
           "shipClasses": [
             "Battleship",
@@ -489,7 +528,8 @@
           "moKey": "IDS_SKILL_GM_SHELL_RELOAD",
           "shipClasses": [
             "Battleship",
-            "Cruiser"
+            "Cruiser",
+            "Destroyer"
           ],
           "bonusSummary": "火炮装填手切弹强化至 -60%"
         },
@@ -497,8 +537,7 @@
           "moKey": "IDS_SKILL_TORPEDO_SPEED",
           "shipClasses": [
             "Cruiser",
-            "Destroyer",
-            "Submarine"
+            "Destroyer"
           ],
           "bonusSummary": "鱼雷加速强化至 +7%"
         }
@@ -569,6 +608,13 @@
           "bonusSummary": "消耗品强化持续时间提升"
         },
         {
+          "moKey": "IDS_SKILL_SUBMARINE_CONSUMABLES_DURATION",
+          "shipClasses": [
+            "Submarine"
+          ],
+          "bonusSummary": "潜艇消耗品强化持续时间提升"
+        },
+        {
           "moKey": "IDS_SKILL_PLANES_DEFENSE_DAMAGE_BUBBLES",
           "shipClasses": [
             "AirCarrier"
@@ -620,10 +666,16 @@
           "moKey": "IDS_SKILL_DEFENSE_HP",
           "shipClasses": [
             "Cruiser",
-            "Destroyer",
-            "Submarine"
+            "Destroyer"
           ],
           "bonusSummary": "生存专家强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_PLANES_HP",
+          "shipClasses": [
+            "AirCarrier"
+          ],
+          "bonusSummary": "每级额外飞机生命值强化提升"
         }
       ],
       "talents": []
@@ -649,11 +701,17 @@
           "bonusSummary": "肾上腺素飙升强化至每 1% 血量 -0.25%"
         },
         {
+          "moKey": "IDS_SKILL_ARMAMENT_RELOAD_SUBMARINE",
+          "shipClasses": [
+            "Submarine"
+          ],
+          "bonusSummary": "潜艇肾上腺素飙升强化提升"
+        },
+        {
           "moKey": "IDS_SKILL_TORPEDO_SPEED",
           "shipClasses": [
             "Cruiser",
-            "Destroyer",
-            "Submarine"
+            "Destroyer"
           ],
           "bonusSummary": "鱼雷加速强化提升"
         }
@@ -706,6 +764,13 @@
             "Destroyer"
           ],
           "bonusSummary": "消耗品专员强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD",
+          "shipClasses": [
+            "Submarine"
+          ],
+          "bonusSummary": "潜艇消耗品专员冷却强化提升"
         }
       ],
       "talents": [
@@ -823,12 +888,26 @@
           "bonusSummary": "消耗品强化持续时间提升"
         },
         {
+          "moKey": "IDS_SKILL_SUBMARINE_CONSUMABLES_DURATION",
+          "shipClasses": [
+            "Submarine"
+          ],
+          "bonusSummary": "潜艇消耗品强化持续时间提升"
+        },
+        {
           "moKey": "IDS_SKILL_DEFENSE_HP",
           "shipClasses": [
             "Cruiser",
             "Destroyer"
           ],
           "bonusSummary": "生存专家每级生命值强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_PLANES_HP",
+          "shipClasses": [
+            "AirCarrier"
+          ],
+          "bonusSummary": "每级额外飞机生命值强化提升"
         }
       ],
       "talents": [
@@ -875,6 +954,13 @@
             "Destroyer"
           ],
           "bonusSummary": "消耗品专员强化提升"
+        },
+        {
+          "moKey": "IDS_SKILL_SUBMARINE_CONSUMABLES_RELOAD",
+          "shipClasses": [
+            "Submarine"
+          ],
+          "bonusSummary": "潜艇消耗品专员冷却强化提升"
         }
       ],
       "talents": [
