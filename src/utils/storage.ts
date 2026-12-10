@@ -1,4 +1,5 @@
-import type { ExcludedShipRecord, PortSeedData } from '../types/domain';
+import type { Captain, ExcludedShipRecord, PortSeedData } from '../types/domain';
+import type { ShipClass } from '../shared/types';
 
 export const ROSTER_STORAGE_KEY = 'portalis_commander_roster_v3';
 export interface RosterBackup {
@@ -11,6 +12,154 @@ export interface RosterBackup {
   audit: PortSeedData['audit'];
   scenarios?: Record<string, unknown>;
   excludedShips?: ExcludedShipRecord[];
+}
+
+export interface CaptainsMergePayload {
+  kind: 'merge-captains';
+  captains: Record<string, Captain>;
+}
+
+export interface FullBackupPayload {
+  kind: 'full-backup';
+  backup: RosterBackup;
+}
+
+export type ParsedImportPayload = CaptainsMergePayload | FullBackupPayload;
+
+const ALL_SHIP_CLASSES: ShipClass[] = [
+  'Battleship',
+  'Cruiser',
+  'Destroyer',
+  'AirCarrier',
+  'Submarine',
+];
+
+function normalizeCaptainRecord(raw: unknown): Captain | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Partial<Captain>;
+  if (
+    typeof obj.id !== 'string' ||
+    !obj.id.trim() ||
+    typeof obj.name !== 'string' ||
+    !obj.name.trim() ||
+    !Array.isArray(obj.nations) ||
+    obj.nations.length === 0
+  ) {
+    return null;
+  }
+
+  const rawBuilds = (obj.builds ?? {}) as Partial<Captain['builds']>;
+  const builds = {} as Captain['builds'];
+  for (const cls of ALL_SHIP_CLASSES) {
+    const b = rawBuilds[cls];
+    builds[cls] = {
+      label: typeof b?.label === 'string' ? b.label : '',
+      ...(typeof b?.note === 'string' && b.note ? { note: b.note } : {}),
+      skillIds: Array.isArray(b?.skillIds)
+        ? b.skillIds.filter((s): s is string => typeof s === 'string')
+        : [],
+      ...(typeof b?.presetId === 'string' && b.presetId ? { presetId: b.presetId } : {}),
+      ...(typeof b?.updatedAt === 'string' && b.updatedAt ? { updatedAt: b.updatedAt } : {}),
+    };
+  }
+
+  const level =
+    typeof obj.level === 'number' && Number.isFinite(obj.level)
+      ? Math.max(0, Math.min(21, Math.floor(obj.level)))
+      : null;
+
+  const rank: Captain['rank'] =
+    obj.rank === 'legendary' ||
+    obj.rank === 'seasoned' ||
+    obj.rank === 'collab' ||
+    obj.rank === 'normal'
+      ? obj.rank
+      : 'normal';
+
+  const normalized: Captain = {
+    id: obj.id.trim(),
+    name: obj.name.trim(),
+    ...(typeof obj.excelName === 'string' && obj.excelName ? { excelName: obj.excelName } : {}),
+    nations: [...obj.nations],
+    level,
+    rank,
+    boundSilverShipId:
+      typeof obj.boundSilverShipId === 'string' && obj.boundSilverShipId.trim()
+        ? obj.boundSilverShipId.trim()
+        : null,
+    builds,
+    priorityWeight:
+      typeof obj.priorityWeight === 'number' && Number.isFinite(obj.priorityWeight)
+        ? obj.priorityWeight
+        : rank === 'legendary'
+          ? 1000
+          : rank === 'seasoned'
+            ? 700
+            : rank === 'collab'
+              ? 400
+              : 200,
+    ...(typeof obj.pinned === 'boolean' ? { pinned: obj.pinned } : {}),
+    ...(typeof obj.favorite === 'boolean' ? { favorite: obj.favorite } : {}),
+    ...(typeof obj.specialProfileId === 'string' && obj.specialProfileId
+      ? { specialProfileId: obj.specialProfileId }
+      : {}),
+    note: typeof obj.note === 'string' ? obj.note : '',
+  };
+
+  return normalized;
+}
+
+function normalizeCaptainsCollection(raw: unknown): Record<string, Captain> | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const entries: unknown[] = Array.isArray(raw) ? raw : Object.values(raw);
+  const out: Record<string, Captain> = {};
+  for (const item of entries) {
+    const cap = normalizeCaptainRecord(item);
+    if (cap) out[cap.id] = cap;
+  }
+  return out;
+}
+
+export function parseImportPayload(
+  raw: string,
+  options?: { hasExistingShips?: boolean },
+): ParsedImportPayload {
+  const value = JSON.parse(raw) as Record<string, unknown>;
+  if (!value || typeof value !== 'object') {
+    throw new Error('备份文件结构无效');
+  }
+
+  const isExplicitCaptainMerge =
+    value.importMode === 'merge-captains' || value.mode === 'merge-captains';
+  const hasCaptainsField = 'captains' in value && value.captains !== undefined;
+  const hasShipsField = 'ships' in value && value.ships !== undefined;
+
+  if (isExplicitCaptainMerge || (hasCaptainsField && !hasShipsField)) {
+    const captains = normalizeCaptainsCollection(value.captains);
+    if (!captains || Object.keys(captains).length === 0) {
+      throw new Error('未在文件中找到有效的舰长数据');
+    }
+    return { kind: 'merge-captains', captains };
+  }
+
+  // Safety guard: if importing a seed/backup whose ships is empty while the user already has ships
+  // synced in browser, treat it as a captain-merge so synced ships are never wiped out by accident.
+  if (
+    hasCaptainsField &&
+    hasShipsField &&
+    typeof value.ships === 'object' &&
+    value.ships !== null &&
+    !Array.isArray(value.ships) &&
+    Object.keys(value.ships as Record<string, unknown>).length === 0 &&
+    options?.hasExistingShips
+  ) {
+    const captains = normalizeCaptainsCollection(value.captains);
+    if (captains && Object.keys(captains).length > 0) {
+      return { kind: 'merge-captains', captains };
+    }
+  }
+
+  return { kind: 'full-backup', backup: parseBackup(raw) };
 }
 let writeTimer: ReturnType<typeof setTimeout> | undefined;
 

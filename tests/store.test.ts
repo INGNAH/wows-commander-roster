@@ -151,4 +151,86 @@ describe('roster store', () => {
     expect(afterUndo.ships[newShip.id]).toBeUndefined();
     expect(afterUndo.portUpdatedAt).toBe(seed.portUpdatedAt);
   });
+
+  it('merges captain-only JSON import without overwriting existing synced ships or manual skills', () => {
+    const state = useRosterStore.getState();
+    const initialShipCount = Object.keys(state.ships).length;
+    const halseyId = 'cap_usa_halsey';
+
+    // User already manually edited a ship note and a captain skill tree
+    state.updateShip('ship_usa_俄亥俄', { note: '副炮娱乐流' });
+    state.updateCaptainBuild(halseyId, 'Battleship', {
+      label: '手动生存',
+      skillIds: ['Battleship:IDS_SKILL_GM_TURN'],
+    });
+
+    const captainsImportJson = JSON.stringify({
+      importMode: 'merge-captains',
+      schemaVersion: 1,
+      captains: {
+        [halseyId]: {
+          id: halseyId,
+          name: '★ 威廉·哈尔西',
+          nations: ['usa'],
+          level: 21,
+          rank: 'legendary',
+          boundSilverShipId: null,
+          builds: {
+            Battleship: { label: '', skillIds: [] },
+            Cruiser: { label: '', skillIds: [] },
+            Destroyer: { label: '', skillIds: [] },
+            AirCarrier: { label: '', skillIds: [] },
+            Submarine: { label: '', skillIds: [] },
+          },
+          priorityWeight: 1000,
+          note: '',
+        },
+        cap_germany_lutjens: {
+          id: 'cap_germany_lutjens',
+          name: '★ 君特·吕特晏斯',
+          nations: ['germany'],
+          level: 21,
+          rank: 'legendary',
+          boundSilverShipId: 'ship_not_in_roster_t8',
+          rawBoundShipText: 'VIII 俾斯麦',
+          builds: {
+            Battleship: { label: '', skillIds: [] },
+            Cruiser: { label: '', skillIds: [] },
+            Destroyer: { label: '', skillIds: [] },
+            AirCarrier: { label: '', skillIds: [] },
+            Submarine: { label: '', skillIds: [] },
+          },
+          priorityWeight: 1000,
+          note: '',
+        },
+      },
+    });
+
+    const result = useRosterStore.getState().importBackupJson(captainsImportJson);
+    expect(result).toEqual({
+      mode: 'merge-captains',
+      addedCaptains: 1,
+      updatedCaptains: 1,
+      preservedShips: initialShipCount,
+    });
+
+    const afterImport = useRosterStore.getState();
+    // Existing ships, notes, silver bindings, and manual skill builds are 100% preserved
+    expect(Object.keys(afterImport.ships)).toHaveLength(initialShipCount);
+    expect(afterImport.ships['ship_usa_俄亥俄'].note).toBe('副炮娱乐流');
+    expect(afterImport.captains[halseyId].boundSilverShipId).toBe('ship_usa_蒙大拿');
+    expect(afterImport.captains[halseyId].builds.Battleship.skillIds).toEqual([
+      'Battleship:IDS_SKILL_GM_TURN',
+    ]);
+
+    // Newly imported captain is added cleanly with non-roster bound silver stripped
+    expect(afterImport.captains['cap_germany_lutjens']).toBeDefined();
+    expect(afterImport.captains['cap_germany_lutjens'].boundSilverShipId).toBeNull();
+    expect(afterImport.captains['cap_germany_lutjens'].rawBoundShipText).toBeUndefined();
+
+    // Single-step undo reverts the captain merge cleanly
+    afterImport.undo();
+    expect(useRosterStore.getState().captains['cap_germany_lutjens']).toBeUndefined();
+    expect(Object.keys(useRosterStore.getState().ships)).toHaveLength(initialShipCount);
+  });
 });

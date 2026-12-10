@@ -13,7 +13,7 @@ import type { ShipClass } from '../shared/types';
 import {
   clearStoredRoster,
   makeBackup,
-  parseBackup,
+  parseImportPayload,
   readStoredRoster,
   writeStoredRoster,
 } from '../utils/storage';
@@ -84,7 +84,12 @@ export interface RosterState extends RosterData {
   undo(): void;
   redo(): void;
   exportBackupJson(): string;
-  importBackupJson(raw: string): void;
+  importBackupJson(raw: string): {
+    mode: 'full-backup' | 'merge-captains';
+    addedCaptains: number;
+    updatedCaptains: number;
+    preservedShips: number;
+  };
   resetToSeed(): Promise<void>;
 }
 
@@ -664,7 +669,115 @@ export const useRosterStore = create<RosterState>((set, get) => {
     },
 
     importBackupJson: (raw) => {
-      const backup = parseBackup(raw);
+      const currentShipCount = Object.keys(get().ships).length;
+      const parsed = parseImportPayload(raw, {
+        hasExistingShips: currentShipCount > 0,
+      });
+
+      if (parsed.kind === 'merge-captains') {
+        let addedCaptains = 0;
+        let updatedCaptains = 0;
+        let preservedShips = 0;
+
+        transact((draft) =>
+          mutateActive(draft, (captains, ships) => {
+            preservedShips = Object.keys(ships).length;
+            const shipClasses: ShipClass[] = [
+              'Battleship',
+              'Cruiser',
+              'Destroyer',
+              'AirCarrier',
+              'Submarine',
+            ];
+
+            for (const incomingRaw of Object.values(parsed.captains)) {
+              const incoming = clone(incomingRaw);
+              // Only keep boundSilverShipId if it points to an actual silver ship already in roster
+              const validBoundSilverId =
+                incoming.boundSilverShipId &&
+                ships[incoming.boundSilverShipId]?.category === 'silver'
+                  ? incoming.boundSilverShipId
+                  : null;
+              incoming.boundSilverShipId = validBoundSilverId;
+              delete incoming.rawBoundShipText;
+
+              let existing: Captain | undefined = captains[incoming.id];
+              if (!existing) {
+                const incomingNationsKey = [...incoming.nations].sort().join(',');
+                const nameMatches = Object.values(captains).filter(
+                  (c) =>
+                    c.name.trim() === incoming.name.trim() &&
+                    [...c.nations].sort().join(',') === incomingNationsKey,
+                );
+                if (nameMatches.length === 1) {
+                  existing = nameMatches[0];
+                }
+              }
+
+              if (!existing) {
+                captains[incoming.id] = incoming;
+                if (validBoundSilverId && !ships[validBoundSilverId].assignedCaptainId) {
+                  ships[validBoundSilverId].assignedCaptainId = incoming.id;
+                }
+                addedCaptains += 1;
+              } else {
+                const mergedBuilds = clone(existing.builds);
+                for (const cls of shipClasses) {
+                  const localBuild = mergedBuilds[cls];
+                  const incBuild = incoming.builds[cls];
+                  if (!incBuild) continue;
+                  // Preserve manual skill allocations in browser; only fill empty slots from import
+                  if (localBuild.skillIds.length === 0 && incBuild.skillIds.length > 0) {
+                    mergedBuilds[cls] = {
+                      ...localBuild,
+                      skillIds: [...incBuild.skillIds],
+                      label: localBuild.label || incBuild.label,
+                      note: localBuild.note || incBuild.note,
+                      updatedAt: incBuild.updatedAt ?? localBuild.updatedAt,
+                    };
+                  } else if (!localBuild.label && incBuild.label) {
+                    mergedBuilds[cls] = { ...localBuild, label: incBuild.label };
+                  }
+                }
+
+                const keptBoundSilverId =
+                  existing.boundSilverShipId &&
+                  ships[existing.boundSilverShipId]?.category === 'silver'
+                    ? existing.boundSilverShipId
+                    : validBoundSilverId;
+
+                captains[existing.id] = {
+                  ...existing,
+                  name: incoming.name,
+                  nations: [...incoming.nations],
+                  level: incoming.level !== null ? incoming.level : existing.level,
+                  rank: incoming.rank,
+                  boundSilverShipId: keptBoundSilverId,
+                  builds: mergedBuilds,
+                  priorityWeight: incoming.priorityWeight ?? existing.priorityWeight,
+                  pinned: incoming.pinned ?? existing.pinned,
+                  specialProfileId: incoming.specialProfileId ?? existing.specialProfileId,
+                  note: existing.note || incoming.note,
+                };
+                delete captains[existing.id].rawBoundShipText;
+                if (keptBoundSilverId && !ships[keptBoundSilverId].assignedCaptainId) {
+                  ships[keptBoundSilverId].assignedCaptainId = existing.id;
+                }
+                updatedCaptains += 1;
+              }
+            }
+          }),
+        );
+
+        return {
+          mode: 'merge-captains',
+          addedCaptains,
+          updatedCaptains,
+          preservedShips,
+        };
+      }
+
+      const backup = parsed.backup;
       transact((draft) => {
         draft.captains = clone(backup.captains);
         draft.ships = clone(backup.ships);
@@ -676,6 +789,12 @@ export const useRosterStore = create<RosterState>((set, get) => {
         );
         draft.excludedShips = clone(backup.excludedShips ?? []);
       });
+      return {
+        mode: 'full-backup',
+        addedCaptains: Object.keys(backup.captains).length,
+        updatedCaptains: 0,
+        preservedShips: Object.keys(backup.ships).length,
+      };
     },
 
     resetToSeed: async () => {

@@ -169,12 +169,23 @@ export default function App() {
   const handleImportData = useCallback(
     (rawJson: string, applyAccent: (idx: number) => void) => {
       try {
-        useRosterStore.getState().importBackupJson(rawJson);
+        const result = useRosterStore.getState().importBackupJson(rawJson);
         const parsed = JSON.parse(rawJson) as { accentIndex?: unknown };
         if (typeof parsed.accentIndex === 'number') {
           applyAccent(parsed.accentIndex);
         }
-        showToast('已导入配置数据', { undoable: true });
+        if (result.mode === 'merge-captains') {
+          const parts: string[] = [];
+          if (result.addedCaptains > 0) parts.push(`新增 ${result.addedCaptains} 位`);
+          if (result.updatedCaptains > 0) parts.push(`更新 ${result.updatedCaptains} 位`);
+          const detail = parts.length > 0 ? `（${parts.join('，')}）` : '';
+          showToast(
+            `已合并导入舰长${detail}，保留现有 ${result.preservedShips} 艘战舰`,
+            { undoable: true },
+          );
+        } else {
+          showToast('已导入配置数据', { undoable: true });
+        }
       } catch (err) {
         showToast(
           `导入失败：${err instanceof Error ? err.message : '文件格式无效'}`,

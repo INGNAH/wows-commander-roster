@@ -11,9 +11,20 @@ const skills = skillsRaw as unknown as SkillDataset;
 const specials = specialsRaw as unknown as SpecialCaptainsDataset;
 
 describe('Wave 1 Data Foundation Integrity', () => {
-  it('starts with an empty ship and captain roster ready for fresh sync and entry', () => {
-    expect(Object.values(seed.ships)).toHaveLength(0);
-    expect(Object.values(seed.captains)).toHaveLength(0);
+  it('maintains valid seed roster integrity without dangling ship or captain bindings', () => {
+    const ships = Object.values(seed.ships);
+    const captains = Object.values(seed.captains);
+    for (const ship of ships) {
+      if (ship.assignedCaptainId) {
+        expect(seed.captains[ship.assignedCaptainId]).toBeDefined();
+      }
+    }
+    for (const cap of captains) {
+      if (cap.boundSilverShipId) {
+        expect(seed.ships[cap.boundSilverShipId]?.category).toBe('silver');
+      }
+      expect(cap.rawBoundShipText).toBeUndefined();
+    }
     expect(seed.presets.length).toBeGreaterThan(0);
   });
 
