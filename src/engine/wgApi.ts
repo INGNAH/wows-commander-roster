@@ -62,6 +62,9 @@ interface WgApiEnvelope<T> {
 interface WgShipStatsRow {
   ship_id: number;
   in_garage?: boolean | null;
+  private?: {
+    in_garage?: boolean | null;
+  } | null;
 }
 
 interface WgEncyclopediaShipRow {
@@ -212,7 +215,7 @@ export async function fetchWgInGarageShipIds(
     account_id: accountId,
     access_token: accessToken,
     in_garage: '1',
-    fields: 'ship_id,in_garage',
+    fields: 'ship_id',
   });
 
   const url = `${WG_WOWS_ASIA_BASE}/wows/ships/stats/?${query.toString()}`;
@@ -233,7 +236,7 @@ export async function fetchWgInGarageShipIds(
 
   const ids = new Set<number>();
   for (const row of rows) {
-    if (row.in_garage === false) continue;
+    if (row.in_garage === false || row.private?.in_garage === false) continue;
     if (typeof row.ship_id === 'number' && Number.isFinite(row.ship_id)) {
       ids.add(row.ship_id);
     }

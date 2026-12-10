@@ -116,6 +116,9 @@ describe('WG API auth & fetch helpers', () => {
       const url = String(input);
       if (url.includes('/wows/ships/stats/')) {
         expect(url).toContain('in_garage=1');
+        expect(url).toContain('fields=ship_id');
+        expect(url).not.toContain('in_garage%2C');
+        expect(url).not.toContain('%2Cin_garage');
         return new Response(
           JSON.stringify({
             status: 'ok',
